@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pak Railways — by S Group of Companies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   THEME VARIABLES
+   ============================================================ */
+:root {
+  --bg: #f4f6fb; --bg-2: #e8ecf5; --surface: #ffffff; --surface-2: #f8fafc;
+  --text: #0b1020; --text-muted: #525b6e; --border: #e0e6f0;
+  --primary: #0b7a3b; --primary-2: #0ea856; --accent: #f4b400; --danger: #dc2626;
+  --shadow: 0 10px 30px rgba(15,23,42,0.08); --shadow-lg: 0 25px 60px rgba(15,23,42,0.15);
+  --glass-bg: rgba(255,255,255,0.75); --glass-border: rgba(255,255,255,0.6);
+}
+[data-theme="dark"] {
+  --bg: #090e1c; --bg-2: #0f162a; --surface: #131c33; --surface-2: #1b2644;
+  --text: #f0f3ff; --text-muted: #9ba6bc; --border: #263352;
+  --primary: #22c55e; --primary-2: #10b981; --accent: #fbbf24;
+  --shadow: 0 10px 30px rgba(0,0,0,0.45); --shadow-lg: 0 25px 60px rgba(0,0,0,0.6);
+  --glass-bg: rgba(19,28,51,0.65); --glass-border: rgba(255,255,255,0.08);
+}
+[data-theme="glass"] {
+  --bg: #0a0f22; --bg-2: #121933; --surface: rgba(255,255,255,0.08); --surface-2: rgba(255,255,255,0.04);
+  --text: #ffffff; --text-muted: #c3cbdf; --border: rgba(255,255,255,0.15);
+  --primary: #22c55e; --primary-2: #10b981; --accent: #fbbf24;
+  --shadow: 0 12px 35px rgba(0,0,0,0.4); --shadow-lg: 0 30px 70px rgba(0,0,0,0.55);
+  --glass-bg: rgba(255,255,255,0.07); --glass-border: rgba(255,255,255,0.2);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text);
+  line-height: 1.55; overflow-x: hidden; transition: background .4s, color .4s; min-height: 100vh;
+}
+[data-theme="glass"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(1100px 700px at 15% 10%, rgba(34,197,94,0.25), transparent 65%),
+    radial-gradient(900px 700px at 90% 20%, rgba(251,191,36,0.18), transparent 65%),
+    radial-gradient(850px 650px at 50% 90%, rgba(99,102,241,0.22), transparent 65%),
+    linear-gradient(135deg, #0a0f22, #121933);
+}
+#particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+/* ============================================================
+   SPLASH SCREEN (3-Second Cinematic)
+   ============================================================ */
+#splashScreen {
+  position: fixed; inset: 0; z-index: 999999;
+  background: radial-gradient(circle at center, #152243 0%, #070c18 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow: hidden; perspective: 1000px;
+  transition: opacity .6s cubic-bezier(.4,0,.2,1), visibility .6s;
+}
+#splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+#splashCanvas { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.splash-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+.train-3d-scene {
+  width: 340px; height: 260px; position: relative; transform-style: preserve-3d;
+  animation: trainApproach 3s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes trainApproach {
+  0% { transform: translateZ(-850px) rotateY(-20deg) rotateX(12deg) translateY(60px); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateZ(280px) rotateY(-8deg) rotateX(4deg) translateY(0); opacity: 1; }
+}
+.locomotive { position: absolute; bottom: 35px; left: 45px; width: 250px; height: 145px; transform-style: preserve-3d; }
+.loco-body {
+  position: absolute; bottom: 20px; left: 0; width: 205px; height: 95px;
+  background: linear-gradient(135deg, #0b7a3b, #0ea856); border-radius: 14px 45px 12px 12px;
+  box-shadow: -20px 20px 45px rgba(0,0,0,0.7), inset 0 6px 18px rgba(255,255,255,0.4);
+  border: 2px solid #22c55e;
+}
+.loco-cabin {
+  position: absolute; bottom: 20px; left: 10px; width: 75px; height: 115px;
+  background: linear-gradient(135deg, #074f26, #0b7a3b); border-radius: 10px 10px 0 0; border: 2px solid #22c55e;
+}
+.loco-window {
+  position: absolute; top: 16px; right: 14px; width: 38px; height: 42px;
+  background: linear-gradient(135deg, #a5f3fc, #0891b2); border-radius: 6px; border: 2px solid #fff;
+  box-shadow: 0 0 18px rgba(165,243,252,0.85);
+}
+.loco-roof { position: absolute; top: -10px; left: -6px; width: 86px; height: 14px; background: #f59e0b; border-radius: 7px; box-shadow: 0 4px 12px rgba(245,158,11,0.55); }
+.loco-nose { position: absolute; bottom: 20px; right: 0; width: 62px; height: 62px; background: linear-gradient(90deg, #f59e0b, #d97706); border-radius: 0 31px 31px 0; border: 2px solid #fbbf24; }
+.loco-cowcatcher { position: absolute; bottom: 10px; right: -16px; width: 48px; height: 28px; background: #334155; transform: skewX(-35deg); border-right: 3px solid #fbbf24; }
+.loco-headlight {
+  position: absolute; top: 26px; right: -8px; width: 20px; height: 24px; background: #fff; border-radius: 50%; border: 3px solid #f59e0b;
+  box-shadow: 0 0 55px 22px rgba(251,191,36,0.95), 0 0 110px 50px rgba(255,255,255,0.75);
+}
+.loco-wheel-group { position: absolute; bottom: 0; left: 15px; width: 215px; height: 42px; display: flex; align-items: center; justify-content: space-around; }
+.wheel {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: radial-gradient(circle, #fbbf24 30%, #334155 35%, #0f172a 80%);
+  border: 3px solid #94a3b8; animation: wheelSpin .3s linear infinite; box-shadow: 0 0 16px #000;
+}
+.wheel.small { width: 28px; height: 28px; }
+@keyframes wheelSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.tracks-3d {
+  position: absolute; bottom: 12px; left: -120px; width: 550px; height: 38px;
+  background: repeating-linear-gradient(90deg, #475569 0 14px, transparent 14px 38px);
+  border-bottom: 5px solid #94a3b8; transform: rotateX(72deg); animation: trackMove .2s linear infinite;
+}
+@keyframes trackMove { from { background-position: 0 0; } to { background-position: -38px 0; } }
+.splash-brand {
+  margin-top: 24px; font-weight: 900; font-size: 40px; letter-spacing: 2.5px;
+  background: linear-gradient(135deg, #22c55e, #fbbf24); -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: 0 10px 32px rgba(34,197,94,0.45);
+}
+.splash-sub { font-size: 14px; color: #94a3b8; font-weight: 700; letter-spacing: 6px; text-transform: uppercase; margin-top: 6px; }
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); background: var(--glass-bg); border-bottom: 1px solid var(--border); }
+.nav-inner { max-width: 1280px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 19px; cursor: pointer; user-select: none; }
+.brand-logo {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  display: grid; place-items: center; color: #fff; box-shadow: 0 8px 22px rgba(16,168,86,0.35);
+  transform-style: preserve-3d; transition: transform .3s;
+}
+.brand-logo:hover { transform: rotateY(18deg) rotateX(-8deg) scale(1.06); }
+.brand-logo svg { width: 24px; height: 24px; }
+.brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.nav-links { display: flex; gap: 8px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+.nav-link {
+  padding: 9px 15px; border-radius: 11px; font-weight: 600; font-size: 14px;
+  cursor: pointer; color: var(--text); border: 1px solid transparent;
+  transition: all .25s; background: transparent; font-family: inherit;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.nav-link:hover { background: var(--surface); border-color: var(--border); transform: translateY(-1px); }
+.theme-switch { display: flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.theme-btn { width: 35px; height: 35px; border: none; border-radius: 9px; background: transparent; cursor: pointer; color: var(--text-muted); display: grid; place-items: center; font-size: 16px; transition: all .25s; }
+.theme-btn.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 6px 14px rgba(16,168,86,0.4); }
+.user-chip { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #f59e0b); color: #0b1020; font-weight: 800; display: grid; place-items: center; font-size: 13px; }
+.user-chip .name { font-weight: 700; font-size: 13px; }
+.user-chip .meta { font-size: 11px; color: var(--text-muted); }
+.admin-chip { background: linear-gradient(135deg, #1e293b, #0f172a); color: #fbbf24; border: 1px solid #fbbf24; box-shadow: 0 4px 18px rgba(251,191,36,0.35); cursor: pointer; }
+.admin-chip .avatar { background: linear-gradient(135deg, #fbbf24, #d97706); color: #0f172a; }
+.admin-chip .name { color: #fff; font-weight: 800; }
+.admin-chip .meta { color: #94a3b8; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.container { max-width: 1280px; margin: 0 auto; padding: 26px 20px; }
+.hero {
+  position: relative; padding: 48px 28px 40px; border-radius: 26px; overflow: hidden;
+  background: linear-gradient(135deg, rgba(16,168,86,0.16), rgba(251,191,36,0.12));
+  border: 1px solid var(--border); margin-bottom: 30px; box-shadow: var(--shadow-lg);
+}
+[data-theme="glass"] .hero { background: rgba(255,255,255,0.06); }
+.hero-flag { position: absolute; top: -20px; right: -20px; opacity: 0.09; width: 280px; height: 280px; background: linear-gradient(to right, #fff 25%, #01411c 25%); border-radius: 26px; transform: rotate(15deg); }
+.hero h1 {
+  font-size: clamp(30px, 4.5vw, 46px); font-weight: 900; line-height: 1.12; margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero p { color: var(--text-muted); font-size: 16px; max-width: 660px; font-weight: 500; }
+.hero-badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.badge { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
+.badge .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-right: 6px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .4 } }
+.search-card {
+  margin-top: 28px; padding: 24px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow);
+  display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 16px; align-items: end;
+  transform-style: preserve-3d; transition: transform .4s ease, box-shadow .4s ease;
+}
+[data-theme="glass"] .search-card { background: rgba(255,255,255,0.08); backdrop-filter: blur(22px); }
+.search-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.field label { font-size: 12px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .6px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 13px 16px; font-size: 15px; font-weight: 600;
+  background: var(--surface-2); color: var(--text); border: 1.5px solid var(--border); border-radius: 12px;
+  font-family: inherit; transition: border-color .2s, box-shadow .2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(16,168,86,0.16);
+}
+.btn {
+  padding: 13px 24px; border-radius: 12px; border: none; height: 50px;
+  font-family: inherit; font-weight: 700; font-size: 15px;
+  cursor: pointer; transition: all .25s; display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+  transform-style: preserve-3d; position: relative;
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 10px 26px rgba(16,168,86,0.38); }
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); box-shadow: 0 14px 32px rgba(16,168,86,0.48); }
+.btn-primary:active:not(:disabled) { transform: translateY(0); }
+.btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover:not(:disabled) { background: var(--surface-2); }
+.btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+.btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 10px; height: 38px; }
+.btn-loader { width: 19px; height: 19px; border: 3px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; display: none; }
+.btn.loading .btn-loader { display: inline-block; }
+.btn.loading .btn-text { display: none; }
+.btn.loading::after { content: "Processing..."; font-weight: 700; font-size: 14px; margin-left: 4px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 1150px) { .search-card { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px) { .search-card { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .search-card { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   TRAIN CARDS & SEATS
+   ============================================================ */
+.section-title { font-size: 21px; font-weight: 800; margin: 30px 0 16px; display: flex; align-items: center; gap: 12px; }
+.section-title::before { content: ""; width: 5px; height: 22px; border-radius: 3px; background: linear-gradient(180deg, var(--primary), var(--accent)); }
+.train-list { display: grid; gap: 16px; }
+.train-card {
+  padding: 20px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; box-shadow: var(--shadow);
+  display: grid; grid-template-columns: 1.3fr 2.2fr 1fr auto; gap: 18px; align-items: center;
+  transition: transform .3s, box-shadow .3s; transform-style: preserve-3d;
+}
+[data-theme="glass"] .train-card { background: rgba(255,255,255,0.07); backdrop-filter: blur(18px); }
+.train-card:hover { transform: translateY(-3px) rotateX(1.5deg); box-shadow: var(--shadow-lg); }
+.train-name { font-weight: 800; font-size: 18px; }
+.train-id { font-size: 12px; color: var(--text-muted); margin-top: 3px; font-weight: 600; }
+.train-classes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.class-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); }
+.route { display: flex; align-items: center; gap: 14px; }
+.route-point { text-align: center; }
+.route-time { font-weight: 900; font-size: 21px; }
+.route-city { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.route-line { flex: 1; height: 3px; position: relative; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 3px; }
+.route-line::after { content: "🚆"; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 17px; animation: trainMove 3.5s ease-in-out infinite; }
+@keyframes trainMove { 0%,100% { left: 20%; } 50% { left: 80%; } }
+.route-duration { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); position: absolute; left: 50%; top: 9px; transform: translateX(-50%); background: var(--surface); padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+.route-wrap { position: relative; flex: 1; }
+.train-meta { text-align: right; }
+.fare { font-size: 23px; font-weight: 900; color: var(--primary); }
+.fare-label { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+@media (max-width: 820px) { .train-card { grid-template-columns: 1fr; } .train-meta { text-align: left; } }
+
+.seat-section { margin-top: 30px; padding: 26px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow); }
+[data-theme="glass"] .seat-section { background: rgba(255,255,255,0.07); backdrop-filter: blur(18px); }
+.seat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 20px; max-width: 540px; }
+.seat {
+  aspect-ratio: 1/1.12; border-radius: 14px;
+  display: grid; place-items: center; font-weight: 800; font-size: 14px;
+  cursor: pointer; border: 2px solid transparent; transition: transform .25s, box-shadow .25s, background .25s;
+  transform-style: preserve-3d; background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+  box-shadow: 0 6px 16px rgba(16,185,129,0.32); position: relative;
+}
+.seat::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 38%; background: rgba(255,255,255,0.18); border-radius: 12px 12px 30% 30% / 12px 12px 60% 60%; }
+.seat:hover:not(.booked) { transform: translateY(-4px) scale(1.06); box-shadow: 0 10px 22px rgba(0,0,0,0.28); }
+.seat.selected { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 6px 20px rgba(245,158,11,0.55); border-color: #fff; }
+.seat.booked { background: linear-gradient(135deg, #64748b, #475569); cursor: not-allowed; opacity: .55; box-shadow: none; }
+.seat-legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.seat-legend .dot { width: 19px; height: 19px; border-radius: 6px; display: inline-block; margin-right: 8px; vertical-align: middle; }
+.dot.avail { background: linear-gradient(135deg, #10b981, #059669); }
+.dot.sel { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.dot.booked { background: linear-gradient(135deg, #64748b, #475569); opacity: .55; }
+.booking-summary { margin-top: 26px; padding: 20px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.summary-stat .label { font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.summary-stat .value { font-size: 24px; font-weight: 900; }
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(8,14,30,0.65); backdrop-filter: blur(10px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+  animation: fadeIn .25s;
+}
+.modal-overlay.show { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  width: 100%; max-width: 560px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; padding: 30px; box-shadow: var(--shadow-lg);
+  max-height: 90vh; overflow-y: auto;
+  animation: slideUp .35s cubic-bezier(.2,.9,.3,1.2);
+}
+.modal.wide { max-width: 920px; }
+[data-theme="glass"] .modal { background: rgba(255,255,255,0.09); backdrop-filter: blur(35px); border: 1px solid rgba(255,255,255,0.22); }
+@keyframes slideUp { from { transform: translateY(35px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal h2 { font-size: 23px; font-weight: 900; margin-bottom: 4px; }
+.modal .sub { color: var(--text-muted); font-size: 14px; font-weight: 500; margin-bottom: 20px; }
+.modal-wrap { position: relative; }
+.modal .close { position: absolute; top: 20px; right: 20px; z-index: 2; width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; color: var(--text); font-size: 19px; display: grid; place-items: center; transition: all .2s; }
+.modal .close:hover { background: var(--danger); color: white; border-color: var(--danger); }
+.modal .field { margin-bottom: 14px; }
+.modal .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tab-switch { display: flex; gap: 4px; padding: 5px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+.tab-switch button { flex: 1 1 100px; padding: 11px; border: none; background: transparent; border-radius: 10px; font-weight: 700; cursor: pointer; color: var(--text-muted); font-family: inherit; transition: all .2s; font-size: 13px; }
+.tab-switch button.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 6px 16px rgba(16,168,86,0.36); }
+
+/* ============================================================
+   TICKET
+   ============================================================ */
+.ticket { background: linear-gradient(135deg, #fff, #f1f6ff); color: #0b1020; border-radius: 20px; padding: 26px; position: relative; overflow: hidden; border: 2px dashed var(--primary); }
+[data-theme="dark"] .ticket, [data-theme="glass"] .ticket { background: linear-gradient(135deg, #fff, #ecf4f0); color: #0b1020; }
+.ticket::before, .ticket::after { content: ""; position: absolute; width: 28px; height: 28px; background: var(--bg); border-radius: 50%; }
+.ticket::before { top: 50%; left: -14px; transform: translateY(-50%); }
+.ticket::after { top: 50%; right: -14px; transform: translateY(-50%); }
+.ticket-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px dashed #cbd5e1; margin-bottom: 14px; }
+.ticket-header h3 { font-size: 17px; color: var(--primary); font-weight: 900; }
+.ticket-header .ref { font-size: 11px; font-weight: 800; color: #475569; padding: 3px 8px; background: #e2e8f0; border-radius: 6px; }
+.ticket-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+.ticket-field .lbl { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: .6px; font-weight: 800; }
+.ticket-field .val { font-size: 15px; font-weight: 800; color: #0f172a; margin-top: 2px; word-break: break-word; }
+.ticket-barcode { margin-top: 16px; height: 42px; background: repeating-linear-gradient(90deg, #0f172a 0 2px, transparent 2px 6px, #0f172a 6px 9px, transparent 9px 12px); border-radius: 5px; }
+.ticket-note { margin-top: 12px; padding: 10px 12px; background: #fef9e7; border-left: 4px solid var(--accent); font-size: 11px; color: #78350f; border-radius: 6px; font-weight: 700; }
+
+/* ============================================================
+   ORDERS & VOUCHER
+   ============================================================ */
+.tickets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.mini-ticket { padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform .25s, box-shadow .25s; }
+.mini-ticket:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.mini-ticket h4 { font-weight: 900; font-size: 16px; }
+.mini-ticket .row-mini { display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; font-weight: 500; color: var(--text-muted); }
+.mini-ticket .voucher-code {
+  display: inline-block; padding: 6px 12px; margin-top: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff;
+  font-family: monospace; font-size: 16px; font-weight: 900; letter-spacing: 2px;
+  border-radius: 8px; box-shadow: 0 4px 12px rgba(16,168,86,0.35);
+}
+.status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.status-Received { background: #dbeafe; color: #1e40af; }
+.status-UnderReview { background: #fef3c7; color: #92400e; }
+.status-Completed { background: #dcfce7; color: #166534; }
+[data-theme="dark"] .status-Received, [data-theme="glass"] .status-Received { background: rgba(59,130,246,0.2); color: #93c5fd; }
+[data-theme="dark"] .status-UnderReview, [data-theme="glass"] .status-UnderReview { background: rgba(245,158,11,0.2); color: #fcd34d; }
+[data-theme="dark"] .status-Completed, [data-theme="glass"] .status-Completed { background: rgba(34,197,94,0.2); color: #86efac; }
+
+/* Tracking input */
+.track-box {
+  padding: 22px; background: linear-gradient(135deg, rgba(16,168,86,0.08), rgba(251,191,36,0.08));
+  border: 2px solid var(--primary); border-radius: 18px; margin-bottom: 24px;
+}
+.track-box .label { font-size: 12px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 10px; display: block; }
+.track-input-group { display: flex; gap: 10px; }
+.track-input-group input {
+  flex: 1; padding: 14px 16px; font-size: 18px; font-weight: 800; letter-spacing: 4px; text-transform: uppercase;
+  background: var(--surface); color: var(--text); border: 2px solid var(--border); border-radius: 12px;
+  font-family: monospace;
+}
+.track-input-group input:focus { outline: none; border-color: var(--primary); }
+.track-result {
+  margin-top: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  display: none;
+}
+.track-result.show { display: block; }
+.track-result .label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+.track-result h4 { font-size: 18px; font-weight: 900; margin-bottom: 8px; }
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast-container { position: fixed; top: 22px; right: 22px; z-index: 20000; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+.toast {
+  padding: 15px 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg); color: var(--text); font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; gap: 12px; min-width: 280px; max-width: 380px; pointer-events: auto;
+  animation: toastIn .3s cubic-bezier(.2,.9,.3,1.2);
+}
+.toast.success { border-left: 5px solid var(--primary); }
+.toast.error { border-left: 5px solid var(--danger); }
+.toast.info { border-left: 5px solid var(--accent); }
+@keyframes toastIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+.toast.hide { animation: toastOut .3s forwards; }
+@keyframes toastOut { to { transform: translateX(120%); opacity: 0; } }
+
+/* ============================================================
+   ADMIN DASHBOARD
+   ============================================================ */
+.admin-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+.admin-header h2 { margin: 0; }
+.admin-stat { font-size: 12px; padding: 5px 12px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; border-radius: 999px; font-weight: 800; }
+.admin-tab-panel { display: none; animation: fadeIn .3s; }
+.admin-tab-panel.active { display: block; }
+.admin-list { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; }
+.admin-list::-webkit-scrollbar { width: 8px; }
+.admin-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.admin-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; transition: all .2s; }
+.admin-row:hover { border-color: var(--primary); }
+.admin-row .idx { width: 30px; height: 30px; border-radius: 8px; background: var(--surface-2); color: var(--text-muted); font-weight: 800; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }
+.admin-row .name { flex: 1; font-weight: 700; font-size: 15px; }
+.admin-row .tag { font-size: 12px; padding: 3px 8px; background: var(--surface-2); border-radius: 6px; font-weight: 600; color: var(--text-muted); }
+.admin-row input { flex: 1; padding: 9px 12px; font-size: 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; font-weight: 600; }
+.add-row { display: flex; gap: 10px; margin-top: 14px; }
+.add-row input, .add-row select { flex: 1; padding: 10px 12px; font-size: 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: inherit; font-weight: 600; }
+
+/* === FARE MANAGER === */
+.fare-filter {
+  padding: 20px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 18px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.fare-bulk {
+  padding: 16px; background: linear-gradient(135deg, rgba(16,168,86,0.08), rgba(251,191,36,0.05));
+  border: 1.5px dashed var(--primary); border-radius: 14px; margin-bottom: 16px;
+}
+.fare-bulk .header { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; }
+.fare-bulk .controls { display: none; margin-top: 14px; grid-template-columns: 1fr 1fr auto; gap: 10px; }
+.fare-bulk.active .controls { display: grid; }
+.fare-row {
+  display: grid; grid-template-columns: 1.45fr auto 0.85fr 0.9fr 0.9fr 1fr 1fr; gap: 10px; align-items: center;
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; transition: all .2s;
+}
+.fare-row:hover { border-color: var(--primary); }
+.fare-row .route-text { font-weight: 700; font-size: 14px; }
+.fare-row .equal-sign { font-size: 20px; font-weight: 900; color: var(--primary); }
+.fare-row input, .fare-row select {
+  padding: 9px 12px; font-size: 13px; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); font-family: inherit; font-weight: 600; width: 100%;
+}
+.fare-row input[type="number"] { font-weight: 800; color: var(--primary); }
+.duration-graphic {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 8px; padding: 7px 10px;
+  background: linear-gradient(135deg, rgba(16,168,86,0.10), rgba(251,191,36,0.08));
+  border: 1px solid var(--border); border-radius: 999px;
+  color: var(--text); font-size: 12px; font-weight: 800;
+}
+.duration-graphic .track {
+  width: 48px; height: 3px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  position: relative; display: inline-block;
+}
+.duration-graphic .track::before,
+.duration-graphic .track::after {
+  content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+  width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
+}
+.duration-graphic .track::before { left: -2px; }
+.duration-graphic .track::after { right: -2px; background: var(--accent); }
+.duration-graphic .train-dot { font-size: 14px; line-height: 1; }
+.timing-graphic {
+  margin-top: 8px; padding: 9px 12px;
+  background: linear-gradient(135deg, rgba(16,168,86,0.10), rgba(251,191,36,0.08));
+  border: 1px solid var(--border); border-radius: 14px;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  min-width: 230px;
+}
+.timing-graphic .time-node { font-size: 11px; font-weight: 900; color: var(--text); white-space: nowrap; }
+.timing-graphic .time-track {
+  height: 3px; border-radius: 999px; position: relative;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+.timing-graphic .time-track::before,
+.timing-graphic .time-track::after {
+  content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+  width: 9px; height: 9px; border-radius: 50%; background: var(--primary);
+}
+.timing-graphic .time-track::before { left: -1px; }
+.timing-graphic .time-track::after { right: -1px; background: var(--accent); }
+.timing-graphic .time-train {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -55%);
+  font-size: 15px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+}
+.timing-graphic .duration-total {
+  grid-column: 1 / -1; text-align: center; margin-top: 2px;
+  font-size: 12px; font-weight: 900; color: var(--primary);
+}
+@media (max-width: 720px) {
+  .fare-row { grid-template-columns: 1fr; }
+  .fare-row .equal-sign { display: none; }
+  .fare-filter { grid-template-columns: 1fr; }
+}
+
+/* === TOGGLE SWITCH === */
+.toggle-switch { position: relative; width: 50px; height: 28px; cursor: pointer; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  position: absolute; inset: 0; background: #cbd5e1;
+  border-radius: 999px; transition: background .25s;
+}
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px; width: 22px; height: 22px;
+  background: #fff; border-radius: 50%; transition: transform .25s; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.toggle-switch input:checked + .toggle-track { background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+.toggle-switch input:checked + .toggle-track .toggle-thumb { transform: translateX(22px); }
+[data-theme="dark"] .toggle-track, [data-theme="glass"] .toggle-track { background: #475569; }
+
+/* === BANK ADMIN ROW === */
+.bank-admin-row {
+  display: grid; grid-template-columns: auto 1fr 1.4fr auto; gap: 12px; align-items: center;
+  padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+}
+.bank-admin-row .bank-icon {
+  width: 44px; height: 44px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), #f59e0b); display: grid; place-items: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.bank-admin-row .bank-info { display: flex; flex-direction: column; gap: 2px; }
+.bank-admin-row .bank-info .bn { font-weight: 800; font-size: 15px; }
+.bank-admin-row .bank-info .bs { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.bank-admin-row input[type="text"] {
+  padding: 9px 12px; font-size: 14px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; color: var(--text);
+  font-family: monospace; font-weight: 700;
+}
+.bank-admin-row .status-text { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.bank-admin-row .status-text.on { background: rgba(16,168,86,0.15); color: var(--primary); }
+.bank-admin-row .status-text.off { background: rgba(220,38,38,0.15); color: var(--danger); }
+@media (max-width: 720px) {
+  .bank-admin-row { grid-template-columns: auto 1fr; }
+  .bank-admin-row input[type="text"] { grid-column: 1 / -1; }
+  .bank-admin-row .status-text { grid-column: 1 / -1; text-align: center; }
+}
+
+/* === ORDER ROW === */
+.order-row {
+  padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  display: grid; grid-template-columns: 1.4fr 1.4fr auto auto; gap: 14px; align-items: center;
+}
+.order-row .order-header { display: flex; flex-direction: column; gap: 4px; }
+.order-row .order-voucher { font-family: monospace; font-weight: 900; font-size: 14px; color: var(--primary); letter-spacing: 1.5px; }
+.order-row .order-passenger { font-weight: 800; font-size: 15px; }
+.order-row .order-meta { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.order-row .order-info { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+.order-row .order-info b { color: var(--text); font-weight: 700; }
+.order-row select {
+  padding: 9px 12px; font-size: 13px; font-weight: 700; background: var(--surface-2);
+  border: 1.5px solid var(--border); border-radius: 9px; color: var(--text); font-family: inherit;
+}
+.order-row .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 820px) {
+  .order-row { grid-template-columns: 1fr; }
+}
+
+/* === PAYMENT MODAL USER === */
+.bank-selector {
+  display: grid; grid-template-columns: 1fr; gap: 10px;
+  max-height: 380px; overflow-y: auto; padding: 4px;
+}
+.bank-option {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+  padding: 14px 16px; background: var(--surface); border: 2px solid var(--border); border-radius: 14px;
+  cursor: pointer; transition: all .25s;
+}
+.bank-option:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16,168,86,0.15); }
+.bank-option.selected { border-color: var(--primary); background: rgba(16,168,86,0.08); }
+.bank-option .icon { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, var(--accent), #f59e0b); display: grid; place-items: center; font-size: 22px; }
+.bank-option .info .n { font-weight: 800; font-size: 15px; }
+.bank-option .info .t { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.bank-option .check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; flex-shrink: 0; }
+.bank-option.selected .check { background: var(--primary); border-color: var(--primary); color: #fff; }
+.bank-option.selected .check::after { content: "✓"; font-weight: 900; }
+
+.account-display {
+  margin-top: 18px; padding: 18px; background: linear-gradient(135deg, rgba(16,168,86,0.06), rgba(251,191,36,0.04));
+  border: 2px dashed var(--primary); border-radius: 16px;
+}
+.account-display .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.account-display .lbl { font-size: 11px; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: .6px; }
+.account-display .val { font-family: monospace; font-size: 20px; font-weight: 900; color: var(--text); margin-top: 4px; letter-spacing: 1px; }
+.account-display .title-val { font-size: 14px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+.copy-btn {
+  padding: 8px 14px; border-radius: 9px; background: var(--primary); color: #fff;
+  border: none; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.copy-btn:hover { background: var(--primary-2); }
+.copy-btn.copied { background: #059669; }
+
+/* === SCREENSHOT UPLOAD === */
+.upload-area {
+  margin-top: 16px; padding: 28px 20px; background: var(--surface-2);
+  border: 2.5px dashed var(--border); border-radius: 16px; text-align: center;
+  cursor: pointer; transition: all .25s;
+}
+.upload-area:hover { border-color: var(--primary); background: rgba(16,168,86,0.04); }
+.upload-area.has-file { border-color: var(--primary); border-style: solid; background: rgba(16,168,86,0.06); }
+.upload-area .icon { font-size: 40px; margin-bottom: 8px; }
+.upload-area .text { font-weight: 800; font-size: 15px; }
+.upload-area .sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.upload-area input[type="file"] { display: none; }
+.upload-preview { margin-top: 14px; max-width: 100%; max-height: 220px; border-radius: 12px; border: 1px solid var(--border); display: block; margin-left: auto; margin-right: auto; }
+
+/* === VOUCHER REVEAL === */
+.voucher-reveal {
+  text-align: center; padding: 30px 20px;
+  background: linear-gradient(135deg, rgba(16,168,86,0.1), rgba(251,191,36,0.08));
+  border: 2px solid var(--primary); border-radius: 18px;
+}
+.voucher-reveal .label { font-size: 13px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+.voucher-reveal .code {
+  font-family: monospace; font-size: 42px; font-weight: 900; letter-spacing: 8px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  margin: 14px 0; word-break: break-all;
+}
+.voucher-reveal .hint { font-size: 12px; color: var(--text-muted); font-weight: 600; max-width: 380px; margin: 0 auto; }
+
+.pay-summary { padding: 18px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.pay-summary .route { font-weight: 800; font-size: 16px; }
+.pay-summary .total { font-size: 26px; font-weight: 900; color: var(--primary); }
+
+.empty { text-align: center; padding: 45px 20px; color: var(--text-muted); font-weight: 600; }
+.empty .icon { font-size: 48px; margin-bottom: 10px; }
+.hidden { display: none !important; }
+footer { text-align: center; padding: 35px 20px; color: var(--text-muted); font-size: 13px; font-weight: 600; border-top: 1px solid var(--border); margin-top: 45px; }
+</style>
+</head>
+<body>
+
+<!-- FIRST-LOAD 3-SECOND SPLASH -->
+<div id="splashScreen">
+  <canvas id="splashCanvas"></canvas>
+  <div class="splash-content">
+    <div class="train-3d-scene">
+      <div class="tracks-3d"></div>
+      <div class="locomotive">
+        <div class="loco-cowcatcher"></div>
+        <div class="loco-nose"></div>
+        <div class="loco-body"></div>
+        <div class="loco-cabin">
+          <div class="loco-roof"></div>
+          <div class="loco-window"></div>
+        </div>
+        <div class="loco-headlight"></div>
+        <div class="loco-wheel-group">
+          <div class="wheel small"></div>
+          <div class="wheel"></div>
+          <div class="wheel"></div>
+          <div class="wheel small"></div>
+        </div>
+      </div>
+    </div>
+    <div class="splash-brand">PAK RAILWAYS</div>
+    <div class="splash-sub">BY "S GROUP OF COMPANIES"</div>
+  </div>
+</div>
+
+<canvas id="particles"></canvas>
+
+<!-- NAVBAR -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand" onclick="scrollTo({top:0, behavior:'smooth'})">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 15V9a4 4 0 014-4h8a4 4 0 014 4v6h1a1 1 0 010 2h-2l-1 2h-2l-1-2H9l-1 2H6l-1-2H3a1 1 0 010-2h1zm3-5a2 2 0 104 0 2 2 0 00-4 0zm8 0a2 2 0 104 0 2 2 0 00-4 0z"/></svg>
+      </div>
+      <div>
+        <div>Pak Railways</div>
+        <div class="brand-sub">By S Group of Companies</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="goToOrders()">📦 My Orders</button>
+      <div class="theme-switch" title="Switch Theme">
+        <button class="theme-btn" data-theme-btn="light" onclick="setTheme('light')">☀️</button>
+        <button class="theme-btn" data-theme-btn="dark" onclick="setTheme('dark')">🌙</button>
+        <button class="theme-btn" data-theme-btn="glass" onclick="setTheme('glass')">✨</button>
+      </div>
+      <div id="authArea"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="container">
+  <section class="hero">
+    <div class="hero-flag"></div>
+    <h1>Book Your Journey Across Pakistan</h1>
+    <p>Official online booking portal. Reserve seats instantly across all major stations nationwide. Secure, automated, paperless e-tickets.</p>
+    <div class="hero-badges">
+      <span class="badge"><span class="dot"></span>Live Availability</span>
+      <span class="badge">🛡️ Secure Payment</span>
+      <span class="badge">🇵🇰 Pakistan Railways</span>
+      <span class="badge">📱 Voucher Tracking</span>
+    </div>
+
+    <div class="search-card">
+      <div class="field">
+        <label>From Province</label>
+        <select id="fromProvince" onchange="populateSearchCities('from')"></select>
+      </div>
+      <div class="field">
+        <label>From Station</label>
+        <select id="fromCity"></select>
+      </div>
+      <div class="field">
+        <label>To Province</label>
+        <select id="toProvince" onchange="populateSearchCities('to')"></select>
+      </div>
+      <div class="field">
+        <label>To Station</label>
+        <select id="toCity"></select>
+      </div>
+      <div class="field">
+        <label>Travel Date</label>
+        <input type="date" id="travelDate" />
+      </div>
+      <button class="btn btn-primary" id="btnFindTrains" onclick="findTrainsWithLoader()" style="height: 52px;">
+        <span class="btn-loader"></span>
+        <span class="btn-text">🔍 Find Trains</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="resultsSection" class="hidden">
+    <div class="section-title" id="resultsTitle">Available Trains</div>
+    <div class="train-list" id="trainList"></div>
+  </section>
+
+  <section id="seatSection" class="seat-section hidden">
+    <div class="section-title" id="seatTitle">Select Your Seats</div>
+    <div id="seatTrainInfo" style="color: var(--text-muted); font-size: 14px; font-weight: 600; margin-bottom: 4px;"></div>
+
+    <div class="field" style="max-width: 260px; margin-top: 14px;">
+      <label>Coach Class</label>
+      <select id="classSelect" onchange="updateFare()"></select>
+    </div>
+
+    <div class="seat-grid" id="seatGrid"></div>
+
+    <div class="seat-legend">
+      <span><span class="dot avail"></span>Available</span>
+      <span><span class="dot sel"></span>Selected</span>
+      <span><span class="dot booked"></span>Booked</span>
+    </div>
+
+    <div class="booking-summary">
+      <div style="display:flex; gap:30px; flex-wrap:wrap;">
+        <div class="summary-stat">
+          <div class="label">Seats Selected</div>
+          <div class="value" id="seatCount">0</div>
+        </div>
+        <div class="summary-stat">
+          <div class="label">Total Fare</div>
+          <div class="value" id="totalFare">PKR 0</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btnProceedPayment" onclick="proceedToPaymentWithLoader()">
+        <span class="btn-loader"></span>
+        <span class="btn-text">💳 Proceed to Payment</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- MY ORDERS -->
+  <section id="ordersSection" class="hidden">
+    <div class="section-title">📦 My Orders & Live Tracking</div>
+
+    <div class="track-box">
+      <label class="label">🔍 Track Any Order with Voucher Code</label>
+      <div class="track-input-group">
+        <input type="text" id="trackVoucherInput" maxlength="6" placeholder="Enter 6-digit voucher" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" />
+        <button class="btn btn-primary" onclick="trackOrder()">Track</button>
+      </div>
+      <div class="track-result" id="trackResult"></div>
+    </div>
+
+    <div id="ordersGrid" class="tickets-grid"></div>
+  </section>
+</main>
+
+<footer>
+  © 2026 Pak Railways • S Group of Companies • All Rights Reserved
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal modal-wrap">
+    <button class="close" onclick="closeModal('authModal')">✕</button>
+    <h2 id="authTitle">Sign In</h2>
+    <p class="sub" id="authSub">Access your Pak Railways bookings or Owner Dashboard</p>
+
+    <div class="tab-switch">
+      <button id="tabLogin" class="active" onclick="switchAuthTab('login')">Login</button>
+      <button id="tabRegister" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <form id="authForm" onsubmit="handleAuthWithLoader(event)">
+      <div id="wrapLoginFields">
+        <div class="field">
+          <label>Username or Email</label>
+          <input type="text" id="authLoginId" placeholder="Enter username or email" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="authLoginPass" placeholder="Enter password" required />
+        </div>
+      </div>
+
+      <div id="wrapRegFields" class="hidden">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="authRegName" placeholder="Ahmed Khan" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Unique Username</label>
+            <input type="text" id="authRegUsername" placeholder="ahmed123" />
+          </div>
+          <div class="field">
+            <label>Email Address</label>
+            <input type="email" id="authRegEmail" placeholder="you@example.com" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="authRegPass" placeholder="min 4 characters" minlength="4" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>Phone Number</label>
+            <input type="tel" id="authRegPhone" placeholder="0300-1234567" />
+          </div>
+          <div class="field">
+            <label>Province</label>
+            <select id="authRegProvince" onchange="populateRegCities()"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>City / Station</label>
+          <select id="authRegCity"><option value="">Select Province First</option></select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="btnAuthSubmit" style="width:100%; margin-top: 14px;">
+        <span class="btn-loader"></span>
+        <span class="btn-text" id="authSubmitText">Login</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal modal-wrap wide">
+    <button class="close" onclick="closeModal('paymentModal')">✕</button>
+    <div id="paymentContent"></div>
+  </div>
+</div>
+
+<!-- TICKET MODAL -->
+<div class="modal-overlay" id="ticketModal">
+  <div class="modal modal-wrap" style="max-width: 480px;">
+    <button class="close" onclick="closeModal('ticketModal')">✕</button>
+    <div id="ticketBody"></div>
+    <div style="display:flex; gap:12px; margin-top: 18px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveTicket()">💾 Download Ticket</button>
+      <button class="btn btn-ghost" onclick="closeModal('ticketModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="modal-overlay" id="adminDashboard">
+  <div class="modal wide">
+    <button class="close" onclick="closeModal('adminDashboard')">✕</button>
+    <div class="admin-header">
+      <div>
+        <h2>⚙️ System Owner Panel</h2>
+        <p class="sub" style="margin: 2px 0 0 0;">Real-time control over Pak Railways operations</p>
+      </div>
+      <div style="display:flex; gap: 10px; align-items: center;">
+        <span class="admin-stat">OWNER ROOT</span>
+        <button class="btn btn-ghost btn-sm" onclick="adminLogout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="tab-switch" id="adminTabs">
+      <button class="active" data-tab="cities" onclick="switchAdminTab('cities')">🏙️ Cities</button>
+      <button data-tab="provinces" onclick="switchAdminTab('provinces')">🗺️ Provinces</button>
+      <button data-tab="fares" onclick="switchAdminTab('fares')">💰 Ticket Fares</button>
+      <button data-tab="banks" onclick="switchAdminTab('banks')">🏦 Payment Banks</button>
+      <button data-tab="orders" onclick="switchAdminTab('orders')">📦 Orders</button>
+      <button data-tab="trains" onclick="switchAdminTab('trains')">🚆 Trains</button>
+    </div>
+
+    <!-- CITIES TAB -->
+    <div class="admin-tab-panel active" id="panel-cities">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-weight:800; font-size: 16px;">Active Stations Database</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted);" id="cityCount">0 cities</div>
+      </div>
+      <div class="admin-list" id="cityList"></div>
+      <form class="add-row" onsubmit="addCityWithLoader(event)">
+        <input type="text" id="newCityName" placeholder="Add station name (e.g., Gwadar)" required style="flex:2;" />
+        <select id="newCityProvince" required style="flex:1;"></select>
+        <button type="submit" class="btn btn-primary btn-sm" id="btnAddCity">
+          <span class="btn-loader"></span><span class="btn-text">+ Add Station</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- PROVINCES TAB -->
+    <div class="admin-tab-panel" id="panel-provinces">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-weight:800; font-size: 16px;">Provinces / Administrative Units</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted);" id="provinceCount">0 provinces</div>
+      </div>
+      <div class="admin-list" id="provinceList"></div>
+      <form class="add-row" onsubmit="addProvinceWithLoader(event)">
+        <input type="text" id="newProvinceName" placeholder="Add province name" required />
+        <button type="submit" class="btn btn-primary btn-sm" id="btnAddProv">
+          <span class="btn-loader"></span><span class="btn-text">+ Add Province</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- FARES TAB -->
+    <div class="admin-tab-panel" id="panel-fares">
+      <div style="font-weight:800; font-size:16px; margin-bottom:12px;">Inter-Province Route Fare Manager</div>
+      <p style="font-size:13px; color:var(--text-muted); font-weight:600; margin-bottom: 16px;">
+        Select two provinces below. The system will auto-generate all possible city-to-city routes (both directions). Set exact fare, From Time, To Time, date, and validity for each route. Duration is calculated automatically.
+      </p>
+
+      <div class="fare-filter">
+        <div class="field">
+          <label>From Province</label>
+          <select id="fareFromProv" onchange="renderFareMatrix()"></select>
+        </div>
+        <div class="field">
+          <label>To Province</label>
+          <select id="fareToProv" onchange="renderFareMatrix()"></select>
+        </div>
+      </div>
+
+      <div class="fare-bulk" id="fareBulkBox">
+        <div class="header">
+          <input type="checkbox" id="bulkApplyCheck" onchange="toggleBulkBox()" style="width:18px; height:18px; cursor:pointer;" />
+          <label for="bulkApplyCheck" style="cursor:pointer;">Do you want to set this pattern/date for all routes?</label>
+        </div>
+        <div class="controls">
+          <div class="field" style="margin:0;">
+            <label>Master Date</label>
+            <input type="date" id="bulkDate" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Master Validity</label>
+            <select id="bulkValidity">
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly" selected>Monthly</option>
+              <option value="6 Months">6 Months</option>
+              <option value="Yearly">Yearly</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnApplyBulk" onclick="applyBulkFareWithLoader()">
+            <span class="btn-loader"></span><span class="btn-text">Apply to All</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-list" id="fareList" style="max-height: 420px;"></div>
+    </div>
+
+    <!-- BANKS TAB -->
+    <div class="admin-tab-panel" id="panel-banks">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-weight:800; font-size:16px;">Pre-loaded Banks & Wallets</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted);" id="bankCount">0 banks</div>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); font-weight:600; margin-bottom:14px;">
+        Toggle each bank to Allowed/Disallowed. Only enter your Account Number — users will see allowed banks during checkout.
+      </p>
+      <div class="admin-list" id="bankList" style="max-height: 450px;"></div>
+    </div>
+
+    <!-- ORDERS TAB -->
+    <div class="admin-tab-panel" id="panel-orders">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-weight:800; font-size:16px;">📦 Customer Order Management</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted);" id="orderCount">0 orders</div>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); font-weight:600; margin-bottom:14px;">
+        All customer bookings with full profile. Update status to sync live with user tracking. Delete unlocks only after status is set to <b>Completed</b>.
+      </p>
+      <div class="admin-list" id="adminOrderList" style="max-height: 500px;"></div>
+    </div>
+
+    <!-- TRAINS TAB -->
+    <div class="admin-tab-panel" id="panel-trains">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="font-weight:800; font-size:16px;">Train Schedules & Express Routes</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted);" id="trainCount">0 trains</div>
+      </div>
+      <div class="admin-list" id="adminTrainList"></div>
+      <div style="margin-top: 16px; padding: 16px; background: var(--surface-2); border-radius: 16px;">
+        <div style="font-weight:800; font-size:14px; margin-bottom:12px;">Add New Train Route</div>
+        <form onsubmit="addTrainWithLoader(event)" style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <input type="text" id="ntId" placeholder="ID (e.g., GL-01)" required style="padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; font-family:inherit; font-weight:600;" />
+          <input type="text" id="ntName" placeholder="Train Name" required style="padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; font-family:inherit; font-weight:600;" />
+          <select id="ntFrom" required style="padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; font-family:inherit; font-weight:600;"><option value="">From Station</option></select>
+          <select id="ntTo" required style="padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; font-family:inherit; font-weight:600;"><option value="">To Station</option></select>
+          <input type="text" id="ntDep" placeholder="Dep Time (e.g., 16:00)" required style="padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; font-family:inherit; font-weight:600;" />
+          <input type="text" id="ntArr" placeholder="Arr Time (e.g., 11:30)" required style="padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; font-family:inherit; font-weight:600;" />
+          <input type="text" id="ntDur" placeholder="Duration (e.g., 19h 30m)" required style="grid-column: 1/-1; padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; font-family:inherit; font-weight:600;" />
+          <button type="submit" class="btn btn-primary btn-sm" id="btnAddTrain" style="grid-column: 1/-1;">
+            <span class="btn-loader"></span><span class="btn-text">+ Add Express Train</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================================
+   PAK RAILWAYS — by S Group of Companies
+   ============================================================ */
+
+/* ---------- CITIES (with province mapping, incl. Gilgit-Baltistan) ---------- */
+const DEFAULT_CITIES = [
+  { name: "Lahore", province: "Punjab" }, { name: "Rawalpindi", province: "Punjab" },
+  { name: "Multan", province: "Punjab" }, { name: "Faisalabad", province: "Punjab" },
+  { name: "Sialkot", province: "Punjab" }, { name: "Gujranwala", province: "Punjab" },
+  { name: "Bahawalpur", province: "Punjab" }, { name: "Sargodha", province: "Punjab" },
+  { name: "Sahiwal", province: "Punjab" }, { name: "Jhelum", province: "Punjab" },
+  { name: "Gujrat", province: "Punjab" }, { name: "Kasur", province: "Punjab" },
+  { name: "Sheikhupura", province: "Punjab" }, { name: "Rahim Yar Khan", province: "Punjab" },
+  { name: "Jhang", province: "Punjab" }, { name: "Okara", province: "Punjab" },
+  { name: "Khanewal", province: "Punjab" }, { name: "Vehari", province: "Punjab" },
+  { name: "Mianwali", province: "Punjab" }, { name: "Bhakkar", province: "Punjab" },
+  { name: "Khushab", province: "Punjab" }, { name: "Chiniot", province: "Punjab" },
+  { name: "Hafizabad", province: "Punjab" }, { name: "Mandi Bahauddin", province: "Punjab" },
+  { name: "Narowal", province: "Punjab" }, { name: "Chakwal", province: "Punjab" },
+  { name: "Attock", province: "Punjab" }, { name: "Dera Ghazi Khan", province: "Punjab" },
+  { name: "Muzaffargarh", province: "Punjab" }, { name: "Layyah", province: "Punjab" },
+  { name: "Rajanpur", province: "Punjab" }, { name: "Lodhran", province: "Punjab" },
+  { name: "Pakpattan", province: "Punjab" }, { name: "Chishtian", province: "Punjab" },
+  { name: "Haroonabad", province: "Punjab" }, { name: "Hasilpur", province: "Punjab" },
+  { name: "Nankana Sahib", province: "Punjab" }, { name: "Toba Tek Singh", province: "Punjab" },
+  { name: "Gojra", province: "Punjab" }, { name: "Kamalia", province: "Punjab" },
+  { name: "Samundri", province: "Punjab" }, { name: "Jaranwala", province: "Punjab" },
+  { name: "Tandlianwala", province: "Punjab" }, { name: "Burewala", province: "Punjab" },
+  { name: "Arifwala", province: "Punjab" }, { name: "Mailsi", province: "Punjab" },
+  { name: "Shorkot", province: "Punjab" }, { name: "Kabirwala", province: "Punjab" },
+  { name: "Mian Channu", province: "Punjab" }, { name: "Kot Addu", province: "Punjab" },
+  { name: "Taunsa", province: "Punjab" }, { name: "Dunyapur", province: "Punjab" },
+  { name: "Fort Abbas", province: "Punjab" }, { name: "Minchinabad", province: "Punjab" },
+  { name: "Yazman", province: "Punjab" }, { name: "Ahmedpur East", province: "Punjab" },
+  { name: "Uch Sharif", province: "Punjab" }, { name: "Liaquatpur", province: "Punjab" },
+  { name: "Sadiqabad", province: "Punjab" }, { name: "Khanpur", province: "Punjab" },
+  { name: "Chichawatni", province: "Punjab" }, { name: "Murree", province: "Punjab" },
+  { name: "Taxila", province: "Punjab" }, { name: "Wah Cantt", province: "Punjab" },
+  { name: "Hassan Abdal", province: "Punjab" }, { name: "Kharian", province: "Punjab" },
+  { name: "Wazirabad", province: "Punjab" }, { name: "Pasrur", province: "Punjab" },
+  { name: "Daska", province: "Punjab" }, { name: "Sambrial", province: "Punjab" },
+  { name: "Kamoke", province: "Punjab" }, { name: "Muridke", province: "Punjab" },
+  { name: "Ferozewala", province: "Punjab" }, { name: "Pattoki", province: "Punjab" },
+  { name: "Chunian", province: "Punjab" }, { name: "Raiwind", province: "Punjab" },
+  { name: "Shakargarh", province: "Punjab" }, { name: "Zafarwal", province: "Punjab" },
+  { name: "Bhalwal", province: "Punjab" }, { name: "Kot Momin", province: "Punjab" },
+  { name: "Shahpur", province: "Punjab" }, { name: "Pind Dadan Khan", province: "Punjab" },
+  { name: "Talagang", province: "Punjab" }, { name: "Fateh Jang", province: "Punjab" },
+  { name: "Pindi Gheb", province: "Punjab" }, { name: "Jampur", province: "Punjab" },
+  { name: "Kot Chutta", province: "Punjab" }, { name: "Alipur", province: "Punjab" },
+  { name: "Jatoi", province: "Punjab" }, { name: "Renala Khurd", province: "Punjab" },
+  { name: "Depalpur", province: "Punjab" }, { name: "Haveli Lakha", province: "Punjab" },
+  { name: "Phalia", province: "Punjab" }, { name: "Malakwal", province: "Punjab" },
+  { name: "Lala Musa", province: "Punjab" },
+
+  { name: "Karachi", province: "Sindh" }, { name: "Hyderabad", province: "Sindh" },
+  { name: "Sukkur", province: "Sindh" }, { name: "Larkana", province: "Sindh" },
+  { name: "Nawabshah", province: "Sindh" }, { name: "Mirpur Khas", province: "Sindh" },
+  { name: "Jacobabad", province: "Sindh" }, { name: "Shikarpur", province: "Sindh" },
+  { name: "Khairpur", province: "Sindh" }, { name: "Dadu", province: "Sindh" },
+  { name: "Tando Adam", province: "Sindh" }, { name: "Tando Allahyar", province: "Sindh" },
+  { name: "Badin", province: "Sindh" }, { name: "Thatta", province: "Sindh" },
+  { name: "Sujawal", province: "Sindh" }, { name: "Sanghar", province: "Sindh" },
+  { name: "Moro", province: "Sindh" }, { name: "Kandiaro", province: "Sindh" },
+  { name: "Sehwan", province: "Sindh" }, { name: "Jamshoro", province: "Sindh" },
+  { name: "Rohri", province: "Sindh" }, { name: "Kotri", province: "Sindh" },
+  { name: "Hala", province: "Sindh" },
+
+  { name: "Peshawar", province: "Khyber Pakhtunkhwa" }, { name: "Mardan", province: "Khyber Pakhtunkhwa" },
+  { name: "Abbottabad", province: "Khyber Pakhtunkhwa" }, { name: "Kohat", province: "Khyber Pakhtunkhwa" },
+  { name: "Bannu", province: "Khyber Pakhtunkhwa" }, { name: "Dera Ismail Khan", province: "Khyber Pakhtunkhwa" },
+  { name: "Haripur", province: "Khyber Pakhtunkhwa" }, { name: "Nowshera", province: "Khyber Pakhtunkhwa" },
+  { name: "Swabi", province: "Khyber Pakhtunkhwa" }, { name: "Mansehra", province: "Khyber Pakhtunkhwa" },
+  { name: "Charsadda", province: "Khyber Pakhtunkhwa" }, { name: "Karak", province: "Khyber Pakhtunkhwa" },
+  { name: "Hangu", province: "Khyber Pakhtunkhwa" }, { name: "Lakki Marwat", province: "Khyber Pakhtunkhwa" },
+  { name: "Tank", province: "Khyber Pakhtunkhwa" },
+
+  { name: "Quetta", province: "Balochistan" }, { name: "Gwadar", province: "Balochistan" },
+  { name: "Turbat", province: "Balochistan" }, { name: "Khuzdar", province: "Balochistan" },
+  { name: "Sibi", province: "Balochistan" }, { name: "Zhob", province: "Balochistan" },
+  { name: "Chaman", province: "Balochistan" }, { name: "Dera Murad Jamali", province: "Balochistan" },
+  { name: "Usta Muhammad", province: "Balochistan" }, { name: "Loralai", province: "Balochistan" },
+  { name: "Mach", province: "Balochistan" }, { name: "Nushki", province: "Balochistan" },
+
+  { name: "Islamabad", province: "Islamabad Capital Territory" },
+  { name: "Golra Sharif", province: "Islamabad Capital Territory" },
+
+  { name: "Gilgit", province: "Gilgit-Baltistan" }, { name: "Skardu", province: "Gilgit-Baltistan" },
+  { name: "Hunza", province: "Gilgit-Baltistan" }, { name: "Chilas", province: "Gilgit-Baltistan" },
+  { name: "Gahkuch", province: "Gilgit-Baltistan" }, { name: "Shigar", province: "Gilgit-Baltistan" },
+  { name: "Khaplu", province: "Gilgit-Baltistan" }, { name: "Astore", province: "Gilgit-Baltistan" },
+  { name: "Kharmang", province: "Gilgit-Baltistan" }, { name: "Nagar", province: "Gilgit-Baltistan" },
+  { name: "Gulmit", province: "Gilgit-Baltistan" }, { name: "Sost", province: "Gilgit-Baltistan" },
+
+  { name: "Muzaffarabad", province: "Azad Jammu & Kashmir" }, { name: "Mirpur", province: "Azad Jammu & Kashmir" },
+  { name: "Kotli", province: "Azad Jammu & Kashmir" }, { name: "Bagh", province: "Azad Jammu & Kashmir" },
+  { name: "Rawalakot", province: "Azad Jammu & Kashmir" }, { name: "Bhimber", province: "Azad Jammu & Kashmir" }
+];
+
+const DEFAULT_PROVINCES = ["Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan", "Islamabad Capital Territory", "Gilgit-Baltistan", "Azad Jammu & Kashmir"];
+const DEFAULT_BASE_PRICE = 890;
+const CLASS_MULTIPLIERS = { "Economy": 1, "AC Standard": 2, "AC Business": 3.15, "AC Sleeper": 4.7 };
+
+/* ---------- BANKS: Pre-loaded official Pakistani institutions ---------- */
+/* Each bank has scheme = deep-link template for app navigation.
+   Admin only manages: enabled (toggle) + accountNumber + accountTitle.
+   Users see allowed banks during checkout with account info + Send Payment redirect. */
+const DEFAULT_BANKS = [
+  { id: "jc", name: "JazzCash", emoji: "📱", type: "Mobile Wallet", scheme: "https://www.jazzcash.com.pk/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "ep", name: "EasyPaisa", emoji: "💚", type: "Mobile Wallet", scheme: "https://easypaisa.com.pk/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "np", name: "HBL NayaPay", emoji: "🟣", type: "Digital Bank", scheme: "https://nayapay.com/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "sp", name: "SadaPay", emoji: "💜", type: "Digital Bank", scheme: "https://sadapay.pk/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "mz", name: "Meezan Bank", emoji: "🕌", type: "Bank", scheme: "https://www.meezanbank.com/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "hb", name: "HBL Bank", emoji: "🏦", type: "Bank", scheme: "https://www.hbl.com/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "ub", name: "UBL Bank", emoji: "🔷", type: "Bank", scheme: "https://www.ubldigital.com/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "nb", name: "NBP (National Bank)", emoji: "🏛️", type: "Bank", scheme: "https://www.nbp.com.pk/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "bp", name: "Bank of Punjab", emoji: "🟢", type: "Bank", scheme: "https://www.bop.com.pk/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "ab", name: "Allied Bank (ABL)", emoji: "🟦", type: "Bank", scheme: "https://www.abl.com/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "mc", name: "MCB Bank", emoji: "🟧", type: "Bank", scheme: "https://www.mcb.com.pk/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "ba", name: "Bank Alfalah", emoji: "🔶", type: "Bank", scheme: "https://www.bankalfalah.com/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "fb", name: "Faysal Bank", emoji: "🟫", type: "Bank", scheme: "https://www.faysalbank.com/", enabled: false, accountNumber: "", accountTitle: "" },
+  { id: "sc", name: "Standard Chartered", emoji: "🌐", type: "Bank", scheme: "https://www.sc.com/pk/", enabled: false, accountNumber: "", accountTitle: "" }
+];
+
+const DEFAULT_TRAINS = [
+  { id: "GL-01", name: "Green Line Express", from: "Karachi", to: "Lahore", dep: "16:00", arr: "11:30", duration: "19h 30m", classes: ["Economy","AC Standard","AC Business","AC Sleeper"] },
+  { id: "KK-05", name: "Karakoram Express", from: "Karachi", to: "Lahore", dep: "17:00", arr: "10:15", duration: "17h 15m", classes: ["Economy","AC Standard","AC Business"] },
+  { id: "TZ-07", name: "Tezgam", from: "Karachi", to: "Rawalpindi", dep: "17:30", arr: "16:20", duration: "22h 50m", classes: ["Economy","AC Standard","AC Business","AC Sleeper"] },
+  { id: "AW-09", name: "Awam Express", from: "Karachi", to: "Peshawar", dep: "15:00", arr: "21:00", duration: "30h 00m", classes: ["Economy","AC Standard"] },
+  { id: "SH-13", name: "Shalimar Express", from: "Lahore", to: "Karachi", dep: "18:00", arr: "13:30", duration: "19h 30m", classes: ["Economy","AC Standard","AC Business","AC Sleeper"] },
+  { id: "ML-15", name: "Millat Express", from: "Karachi", to: "Sargodha", dep: "16:30", arr: "12:40", duration: "20h 10m", classes: ["Economy","AC Standard","AC Business"] },
+  { id: "JF-17", name: "Jaffar Express", from: "Quetta", to: "Rawalpindi", dep: "13:30", arr: "12:00", duration: "22h 30m", classes: ["Economy","AC Standard","AC Business"] },
+  { id: "KM-19", name: "Khyber Mail", from: "Karachi", to: "Peshawar", dep: "19:30", arr: "03:45", duration: "32h 15m", classes: ["Economy","AC Standard","AC Business","AC Sleeper"] },
+  { id: "RB-21", name: "Rehman Baba Express", from: "Karachi", to: "Peshawar", dep: "20:00", arr: "01:30", duration: "29h 30m", classes: ["Economy","AC Standard"] },
+  { id: "HZ-23", name: "Hazara Express", from: "Karachi", to: "Abbottabad", dep: "08:00", arr: "12:30", duration: "28h 30m", classes: ["Economy","AC Standard","AC Business"] },
+  { id: "SK-25", name: "Subak Kharam", from: "Lahore", to: "Rawalpindi", dep: "07:00", arr: "11:30", duration: "4h 30m", classes: ["Economy","AC Standard","AC Business"] },
+  { id: "IS-37", name: "Islamabad Express", from: "Lahore", to: "Islamabad", dep: "08:00", arr: "12:30", duration: "4h 30m", classes: ["Economy","AC Standard","AC Business","AC Sleeper"] }
+];
+
+/* ---------- STATE ---------- */
+const state = {
+  currentUser: null, isAdmin: false,
+  currentTrain: null, currentDate: null,
+  selectedSeats: new Set(),
+  authMode: 'login', currentTicket: null,
+  paymentDraft: null, // holds pending payment context
+  uploadedScreenshot: null
+};
+const seatStore = new Map();
+
+/* ---------- STORAGE ---------- */
+const LS = {
+  get(k, d=null){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)); },
+  del(k){ localStorage.removeItem(k); }
+};
+
+/* ---------- DYNAMIC GETTERS / SETTERS ---------- */
+function getCities()    { return LS.get('rs_cities', null)    || DEFAULT_CITIES; }
+function getProvinces() { return LS.get('rs_provinces', null) || DEFAULT_PROVINCES; }
+function getBasePrice() { const p = LS.get('rs_price', null); return (typeof p === 'number' && p > 0) ? p : DEFAULT_BASE_PRICE; }
+function getBanks()     { return LS.get('rs_banks', null)     || DEFAULT_BANKS; }
+function getTrains()    { return LS.get('rs_trains', null)    || DEFAULT_TRAINS; }
+function getFares()     { return LS.get('rs_fares', {}) || {}; }
+function getOrders()    { return LS.get('rs_orders', []) || []; }
+function getUsedVouchers() { return LS.get('rs_vouchers', []) || []; }
+
+function setCities(v)    { LS.set('rs_cities', v); }
+function setProvinces(v) { LS.set('rs_provinces', v); }
+function setBasePrice(v) { LS.set('rs_price', v); }
+function setBanks(v)     { LS.set('rs_banks', v); }
+function setTrains(v)    { LS.set('rs_trains', v); }
+function setFares(v)     { LS.set('rs_fares', v); }
+function setOrders(v)    { LS.set('rs_orders', v); }
+function setUsedVouchers(v) { LS.set('rs_vouchers', v); }
+
+/* Returns admin-set fare for a route exactly as configured, else fallback to class-based base fare. */
+function getRouteFare(fromCity, toCity, className) {
+  const key = `${fromCity}::${toCity}`;
+  const fares = getFares();
+  if (fares[key] && fares[key].fare > 0) {
+    return Math.round(fares[key].fare);
+  }
+  return Math.round(getBasePrice() * (CLASS_MULTIPLIERS[className] || 1));
+}
+
+function getRouteDuration(fromCity, toCity, fallbackDuration = '') {
+  const key = `${fromCity}::${toCity}`;
+  const data = getFares()[key];
+  if (data && data.fromTime && data.toTime) return calculateTravelDuration(data.fromTime, data.toTime);
+  return data && data.duration ? data.duration : (fallbackDuration || 'Not set');
+}
+
+function formatTimeValue(value) {
+  if (!value) return '';
+  const match = String(value).match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return value;
+  let hour = parseInt(match[1], 10);
+  const minute = match[2];
+  const suffix = hour >= 12 ? 'PM' : 'AM';
+  hour = hour % 12 || 12;
+  return `${hour}:${minute} ${suffix}`;
+}
+
+function calculateTravelDuration(fromTime, toTime) {
+  if (!fromTime || !toTime) return 'Not set';
+  const [fromH, fromM] = fromTime.split(':').map(Number);
+  const [toH, toM] = toTime.split(':').map(Number);
+  if ([fromH, fromM, toH, toM].some(Number.isNaN)) return 'Not set';
+  let diff = (toH * 60 + toM) - (fromH * 60 + fromM);
+  if (diff <= 0) diff += 24 * 60;
+  const hours = Math.floor(diff / 60);
+  const mins = diff % 60;
+  const hourText = hours ? `${hours} Hour${hours === 1 ? '' : 's'}` : '';
+  const minText = mins ? `${mins} Minute${mins === 1 ? '' : 's'}` : '';
+  return [hourText, minText].filter(Boolean).join(' ') || '0 Minutes';
+}
+
+function getRouteTiming(fromCity, toCity, train = {}) {
+  const key = `${fromCity}::${toCity}`;
+  const data = getFares()[key] || {};
+  const fromTime = data.fromTime || train.dep || '';
+  const toTime = data.toTime || train.arr || '';
+  return {
+    fromTime,
+    toTime,
+    fromDisplay: formatTimeValue(fromTime) || '—',
+    toDisplay: formatTimeValue(toTime) || '—',
+    duration: data.fromTime && data.toTime ? calculateTravelDuration(data.fromTime, data.toTime) : (data.duration || train.duration || 'Not set')
+  };
+}
+
+function renderTimingGraphic(timing) {
+  return `
+    <div class="timing-graphic">
+      <span class="time-node">${escapeHtml(timing.fromDisplay)}</span>
+      <span class="time-track"><span class="time-train">🚆</span></span>
+      <span class="time-node">${escapeHtml(timing.toDisplay)}</span>
+      <span class="duration-total">Total: ${escapeHtml(timing.duration)}</span>
+    </div>`;
+}
+
+/* ---------- 1-SECOND ASYNC LOADER WRAPPER ---------- */
+function runWithLoader(btnEl, callback) {
+  if (btnEl) { btnEl.classList.add('loading'); btnEl.disabled = true; }
+  setTimeout(() => {
+    if (btnEl) { btnEl.classList.remove('loading'); btnEl.disabled = false; }
+    callback();
+  }, 1000);
+}
+
+/* ---------- UTILS ---------- */
+function hashString(s){
+  let h = 0; for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0; return Math.abs(h);
+}
+function toast(msg, type='info'){
+  const c = document.getElementById('toastContainer'); const el = document.createElement('div');
+  el.className = `toast ${type}`; const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+  el.innerHTML = `<span>${icon}</span><span>${msg}</span>`; c.appendChild(el);
+  setTimeout(() => { el.classList.add('hide'); setTimeout(()=>el.remove(), 300); }, 3500);
+}
+function seatKey(trainId, date){ return `${trainId}::${date}`; }
+function getSeatMap(trainId, date){
+  const key = seatKey(trainId, date); if (seatStore.has(key)) return seatStore.get(key);
+  const seats = new Array(15).fill('available'); const seed = hashString(key);
+  const bookedCount = 3 + (seed % 4); const used = new Set(); let i = 0;
+  while (used.size < bookedCount) {
+    const idx = (seed * (i + 7) + i * 31) % 15;
+    if (!used.has(idx)) { used.add(idx); seats[idx] = 'booked'; } i++;
+  }
+  seatStore.set(key, seats); return seats;
+}
+function formatDate(iso){
+  if (!iso) return '—'; const d = new Date(iso);
+  return d.toLocaleDateString('en-PK', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+}
+function escapeHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+/* ---------- VOUCHER: 6-digit alphanumeric, globally unique forever ---------- */
+function generateUniqueVoucher() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // omit confusing 0/O/1/I
+  const used = new Set(getUsedVouchers());
+  let code;
+  do {
+    code = '';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  } while (used.has(code));
+  used.add(code);
+  setUsedVouchers([...used]);
+  return code;
+}
+
+/* ---------- THEME ---------- */
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme', t); LS.set('rs_theme', t);
+  document.querySelectorAll('.theme-btn').forEach(b => { b.classList.toggle('active', b.dataset.themeBtn === t); });
+}
+
+/* ---------- DROPDOWN POPULATORS ---------- */
+function populateProvinceDropdown(){
+  const sel = document.getElementById('authRegProvince'); const prev = sel?.value;
+  if (sel) {
+    sel.innerHTML = '<option value="">Select Province</option>';
+    getProvinces().forEach(p => sel.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`));
+    if (getProvinces().includes(prev)) sel.value = prev;
+  }
+  const ncProv = document.getElementById('newCityProvince');
+  if (ncProv) {
+    ncProv.innerHTML = '<option value="">Assign Province</option>';
+    getProvinces().forEach(p => ncProv.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`));
+  }
+}
+
+function populateCityDropdowns(){
+  const provinces = getProvinces();
+  ['fromProvince', 'toProvince'].forEach((id, idx) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const prev = el.value; el.innerHTML = '';
+    provinces.forEach(p => el.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`));
+    if (provinces.includes(prev)) el.value = prev;
+    else if (idx === 0 && provinces.includes("Sindh")) el.value = "Sindh";
+    else if (idx === 1 && provinces.includes("Punjab")) el.value = "Punjab";
+    else el.value = provinces[idx] || provinces[0] || '';
+  });
+  populateSearchCities('from'); populateSearchCities('to');
+
+  // Admin train form dropdowns
+  const cities = getCities().map(c => c.name);
+  const ntFrom = document.getElementById('ntFrom'); const ntTo = document.getElementById('ntTo');
+  if (ntFrom && ntTo) {
+    const pf = ntFrom.value, pt = ntTo.value;
+    ntFrom.innerHTML = '<option value="">From Station</option>'; ntTo.innerHTML = '<option value="">To Station</option>';
+    cities.forEach(c => {
+      ntFrom.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`);
+      ntTo.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`);
+    });
+    if (cities.includes(pf)) ntFrom.value = pf;
+    if (cities.includes(pt)) ntTo.value = pt;
+  }
+
+  // Admin fare matrix province dropdowns
+  ['fareFromProv', 'fareToProv'].forEach((id, idx) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const prev = el.value; el.innerHTML = '';
+    provinces.forEach(p => el.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`));
+    if (provinces.includes(prev)) el.value = prev;
+    else if (idx === 0 && provinces.includes("Punjab")) el.value = "Punjab";
+    else if (idx === 1 && provinces.includes("Sindh")) el.value = "Sindh";
+    else el.value = provinces[idx] || provinces[0] || '';
+  });
+}
+
+function populateSearchCities(mode){
+  const provEl = document.getElementById(mode === 'from' ? 'fromProvince' : 'toProvince');
+  const cityEl = document.getElementById(mode === 'from' ? 'fromCity' : 'toCity');
+  if (!provEl || !cityEl) return;
+  const sp = provEl.value; const prevCity = cityEl.value; cityEl.innerHTML = '';
+  if (!sp) { cityEl.innerHTML = '<option value="">Select Province First</option>'; return; }
+  const filtered = getCities().filter(c => c.province === sp);
+  if (filtered.length === 0) { cityEl.innerHTML = '<option value="">No Stations Available</option>'; return; }
+  filtered.forEach(c => cityEl.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`));
+  if (filtered.some(c => c.name === prevCity)) cityEl.value = prevCity;
+  else if (mode === 'from' && filtered.some(c => c.name === "Karachi")) cityEl.value = "Karachi";
+  else if (mode === 'to' && filtered.some(c => c.name === "Lahore")) cityEl.value = "Lahore";
+  else cityEl.value = filtered[0].name;
+}
+
+function populateRegCities(){
+  const provSelect = document.getElementById('authRegProvince');
+  const citySelect = document.getElementById('authRegCity');
+  const sp = provSelect.value; citySelect.innerHTML = '';
+  if (!sp) { citySelect.innerHTML = '<option value="">Select Province First</option>'; return; }
+  const filtered = getCities().filter(c => c.province === sp);
+  if (filtered.length === 0) { citySelect.innerHTML = '<option value="">No Stations Available</option>'; return; }
+  filtered.forEach(c => citySelect.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`));
+}
+
+/* ---------- AUTH ---------- */
+function renderAuthArea(){
+  const area = document.getElementById('authArea');
+  if (state.isAdmin) {
+    area.innerHTML = `
+      <div class="user-chip admin-chip" onclick="openAdminDashboard()" title="Open Owner Panel">
+        <div class="avatar">👑</div>
+        <div><div class="name">pakrails</div><div class="meta">System Owner Root</div></div>
+      </div>
+      <button class="nav-link" onclick="logout()">Logout</button>`;
+  } else if (state.currentUser) {
+    const u = state.currentUser; const initial = (u.name || u.username || u.email)[0].toUpperCase();
+    area.innerHTML = `
+      <div class="user-chip">
+        <div class="avatar">${initial}</div>
+        <div><div class="name">${escapeHtml(u.name || u.username)}</div><div class="meta">${escapeHtml(u.city || '')} ${u.province ? '• ' + escapeHtml(u.province) : ''}</div></div>
+      </div>
+      <button class="nav-link" onclick="logout()">Logout</button>`;
+  } else {
+    area.innerHTML = `<button class="nav-link" onclick="openAuth('login')">🔐 Sign In</button>`;
+  }
+}
+
+function openAuth(mode='login'){ state.authMode = mode; switchAuthTab(mode); populateProvinceDropdown(); openModal('authModal'); }
+function switchAuthTab(mode){
+  state.authMode = mode;
+  document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+  const isReg = mode === 'register';
+  document.getElementById('wrapLoginFields').classList.toggle('hidden', isReg);
+  document.getElementById('wrapRegFields').classList.toggle('hidden', !isReg);
+  document.querySelectorAll('#wrapLoginFields input').forEach(input => input.disabled = isReg);
+  document.querySelectorAll('#wrapRegFields input, #wrapRegFields select').forEach(input => input.disabled = !isReg);
+  document.getElementById('authTitle').textContent = isReg ? 'Create Account' : 'Sign In';
+  document.getElementById('authSub').textContent = isReg ? 'Join Pak Railways to reserve train tickets' : 'Access your bookings or Owner Panel';
+  document.getElementById('authSubmitText').textContent = isReg ? 'Register' : 'Login';
+  if (isReg) { populateProvinceDropdown(); populateRegCities(); }
+}
+
+function handleAuthWithLoader(e) {
+  e.preventDefault();
+  runWithLoader(document.getElementById('btnAuthSubmit'), performAuth);
+}
+
+function performAuth() {
+  const users = LS.get('rs_users', {});
+
+  if (state.authMode === 'login') {
+    const loginId = document.getElementById('authLoginId').value.trim().toLowerCase();
+    const pass = document.getElementById('authLoginPass').value;
+
+    if (loginId === 'pakrails' && pass === 'pkrails786') {
+      state.isAdmin = true; state.currentUser = null;
+      LS.set('rs_session_admin', true); LS.del('rs_session');
+      closeModal('authModal'); document.getElementById('authForm').reset(); renderAuthArea();
+      toast('👑 Owner authenticated. Welcome to Root Dashboard.', 'success');
+      openAdminDashboard();
+      return;
+    }
+
+    let foundUser = Object.values(users).find(u =>
+      ((u.email || '').toLowerCase() === loginId || (u.username || '').toLowerCase() === loginId) && u.password === pass
+    );
+    if (!foundUser) { toast('Invalid Username/Email or Password', 'error'); return; }
+    state.currentUser = foundUser; state.isAdmin = false;
+    LS.set('rs_session', foundUser.email); LS.del('rs_session_admin');
+    toast(`Welcome back, ${escapeHtml(foundUser.name || foundUser.username)}! 🚆`, 'success');
+  } else {
+    const name = document.getElementById('authRegName').value.trim();
+    const username = document.getElementById('authRegUsername').value.trim().toLowerCase();
+    const email = document.getElementById('authRegEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('authRegPass').value;
+    const phone = document.getElementById('authRegPhone').value.trim();
+    const prov = document.getElementById('authRegProvince').value;
+    const city = document.getElementById('authRegCity').value;
+    if (!name || !username || !email || pass.length < 4 || !prov || !city) {
+      toast('Please complete all mandatory fields', 'error'); return;
+    }
+    if (!/^[a-z0-9._-]{3,24}$/.test(username)) {
+      toast('Username must be 3-24 characters (letters, numbers, dot, dash or underscore)', 'error'); return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast('Please enter a valid email address', 'error'); return;
+    }
+    const cityExistsInProvince = getCities().some(c => c.name === city && c.province === prov);
+    if (!cityExistsInProvince) {
+      toast('Selected city does not belong to the chosen province', 'error'); return;
+    }
+    if (username === 'pakrails') { toast('Username "pakrails" is reserved', 'error'); return; }
+    if (users[email] || Object.values(users).some(u => (u.username || '').toLowerCase() === username)) {
+      toast('Email or Username already registered', 'error'); return;
+    }
+    const u = { id: `USR-${Date.now()}`, name, username, email, password: pass, phone, province: prov, city, createdAt: new Date().toISOString(), orders: [] };
+    users[email] = u; LS.set('rs_users', users);
+    state.currentUser = u; state.isAdmin = false;
+    LS.set('rs_session', email); LS.del('rs_session_admin');
+    toast(`Welcome to Pak Railways, ${escapeHtml(name)}! 🎉`, 'success');
+  }
+  closeModal('authModal'); document.getElementById('authForm').reset();
+  renderAuthArea(); renderMyOrders();
+}
+
+function logout(){
+  state.currentUser = null; state.isAdmin = false;
+  LS.del('rs_session'); LS.del('rs_session_admin');
+  renderAuthArea(); renderMyOrders();
+  toast('Logged out successfully', 'info');
+}
+
+function ensureCustomerLogin(){
+  if (state.isAdmin) { toast('Please log out from Owner account to book customer seats', 'error'); return false; }
+  if (!state.currentUser) { toast('Please sign in to continue', 'error'); openAuth('login'); return false; }
+  return true;
+}
+
+/* ---------- SEARCH ---------- */
+function findTrainsWithLoader() {
+  if (!ensureCustomerLogin()) return;
+  runWithLoader(document.getElementById('btnFindTrains'), findTrains);
+}
+
+function findTrains(){
+  const from = document.getElementById('fromCity').value;
+  const to = document.getElementById('toCity').value;
+  const date = document.getElementById('travelDate').value;
+  if (!date) { toast('Please select a travel date', 'error'); return; }
+  if (from === to) { toast('Departure and Destination cannot be identical', 'error'); return; }
+  const activeCities = getCities().map(c => c.name);
+  if (!activeCities.includes(from) || !activeCities.includes(to)) {
+    toast('One of the chosen stations is no longer available', 'error'); populateCityDropdowns(); return;
+  }
+  const matches = getTrains().filter(t =>
+    t.from.toLowerCase() === from.toLowerCase() && t.to.toLowerCase() === to.toLowerCase()
+  );
+  const section = document.getElementById('resultsSection');
+  const list = document.getElementById('trainList');
+  const title = document.getElementById('resultsTitle');
+  section.classList.remove('hidden');
+  if (matches.length === 0) {
+    title.textContent = `No direct trains: ${escapeHtml(from)} → ${escapeHtml(to)}`;
+    list.innerHTML = `<div class="empty"><div class="icon">🛤️</div><div>No direct routes between these stations.<br>Please try a different pair or date.</div></div>`;
+    return;
+  }
+  title.textContent = `${matches.length} Train${matches.length>1?'s':''} • ${escapeHtml(from)} → ${escapeHtml(to)} • ${formatDate(date)}`;
+  list.innerHTML = matches.map(t => renderTrainCard(t, date, from, to)).join('');
+  document.getElementById('seatSection').classList.add('hidden');
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderTrainCard(t, date, fromCity, toCity){
+  const minFare = Math.min(...t.classes.map(c => getRouteFare(fromCity, toCity, c)));
+  const timing = getRouteTiming(fromCity, toCity, t);
+  const seats = getSeatMap(t.id, date); const avail = seats.filter(s => s === 'available').length;
+  return `
+    <div class="train-card">
+      <div>
+        <div class="train-name">${escapeHtml(t.name)}</div>
+        <div class="train-id">Express #${t.id}</div>
+        <div class="train-classes">${t.classes.map(c => `<span class="class-pill">${escapeHtml(c)}</span>`).join('')}</div>
+      </div>
+      <div class="route">
+        <div class="route-point"><div class="route-time">${escapeHtml(timing.fromDisplay)}</div><div class="route-city">${escapeHtml(t.from)}</div></div>
+        <div class="route-wrap"><div class="route-line"></div><div class="route-duration">Total: ${escapeHtml(timing.duration)}</div></div>
+        <div class="route-point"><div class="route-time">${escapeHtml(timing.toDisplay)}</div><div class="route-city">${escapeHtml(t.to)}</div></div>
+      </div>
+      <div class="train-meta">
+        <div class="fare-label">Fares from</div>
+        <div class="fare">PKR ${minFare.toLocaleString()}</div>
+        ${renderTimingGraphic(timing)}
+        <div class="fare-label" style="color: ${avail > 5 ? 'var(--primary)' : 'var(--danger)'}; margin-top: 4px; font-weight:700;">${avail} seats left</div>
+      </div>
+      <button class="btn btn-primary" onclick='selectTrain("${t.id}", "${date}")'>Select Seats</button>
+    </div>`;
+}
+
+/* ---------- SEAT SELECTION ---------- */
+function selectTrain(trainId, date){
+  if (!ensureCustomerLogin()) return;
+  const train = getTrains().find(t => t.id === trainId);
+  state.currentTrain = train; state.currentDate = date; state.selectedSeats.clear();
+  const timing = getRouteTiming(train.from, train.to, train);
+  document.getElementById('seatSection').classList.remove('hidden');
+  document.getElementById('seatTitle').textContent = `Coach Seating — ${escapeHtml(train.name)}`;
+  document.getElementById('seatTrainInfo').innerHTML = `${escapeHtml(train.from)} → ${escapeHtml(train.to)} • ${formatDate(date)} ${renderTimingGraphic(timing)}`;
+  const cls = document.getElementById('classSelect');
+  cls.innerHTML = train.classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)} — PKR ${getRouteFare(train.from, train.to, c).toLocaleString()}</option>`).join('');
+  renderSeats();
+  document.getElementById('seatSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderSeats(){
+  const grid = document.getElementById('seatGrid'); const seats = getSeatMap(state.currentTrain.id, state.currentDate);
+  grid.innerHTML = seats.map((s, i) => {
+    const num = String(i + 1).padStart(2, '0');
+    const cls = s === 'booked' ? 'booked' : (state.selectedSeats.has(i) ? 'selected' : '');
+    return `<div class="seat ${cls}" onclick="toggleSeat(${i})">${num}</div>`;
+  }).join('');
+  updateFare();
+}
+
+function toggleSeat(i){
+  if (!ensureCustomerLogin()) return;
+  const seats = getSeatMap(state.currentTrain.id, state.currentDate);
+  if (seats[i] === 'booked') { toast('This seat is already booked', 'error'); return; }
+  if (state.selectedSeats.has(i)) state.selectedSeats.delete(i); else state.selectedSeats.add(i);
+  renderSeats();
+}
+
+function updateFare(){
+  const cls = document.getElementById('classSelect').value;
+  const t = state.currentTrain;
+  const price = getRouteFare(t.from, t.to, cls);
+  const count = state.selectedSeats.size;
+  document.getElementById('seatCount').textContent = count;
+  document.getElementById('totalFare').textContent = `PKR ${(price * count).toLocaleString()}`;
+}
+
+/* ============================================================
+   PAYMENT FLOW (User Side)
+   Step 1: Choose bank (from admin-allowed list)
+   Step 2: View account number + Send Payment redirect
+   Step 3: "Did you send payment?" confirmation
+   Step 4: Upload screenshot
+   Step 5: Generate unique 6-digit voucher + create order
+   ============================================================ */
+function proceedToPaymentWithLoader() {
+  if (!ensureCustomerLogin()) return;
+  if (state.selectedSeats.size === 0) { toast('Please select at least 1 seat', 'error'); return; }
+  runWithLoader(document.getElementById('btnProceedPayment'), proceedToPayment);
+}
+
+function proceedToPayment(){
+  const allowedBanks = getBanks().filter(b => b.enabled && b.accountNumber.trim());
+  if (allowedBanks.length === 0) {
+    toast('No payment methods configured by Admin yet. Please try again later.', 'error');
+    return;
+  }
+  const t = state.currentTrain;
+  const cls = document.getElementById('classSelect').value;
+  const price = getRouteFare(t.from, t.to, cls);
+  const timing = getRouteTiming(t.from, t.to, t);
+  const count = state.selectedSeats.size; const total = price * count;
+  state.paymentDraft = { train: t, date: state.currentDate, class: cls, fare: price, count, total, timing, routeDuration: timing.duration, seats: Array.from(state.selectedSeats) };
+  renderPaymentStep1();
+  openModal('paymentModal');
+}
+
+function renderPaymentStep1() {
+  const draft = state.paymentDraft; const allowed = getBanks().filter(b => b.enabled && b.accountNumber.trim());
+  const content = document.getElementById('paymentContent');
+  content.innerHTML = `
+    <h2>💳 Choose Payment Method</h2>
+    <p class="sub">Select an allowed Pakistani bank or wallet to proceed</p>
+    <div class="pay-summary">
+      <div>
+        <div style="font-size:12px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">Booking Route</div>
+        <div class="route">${escapeHtml(draft.train.from)} → ${escapeHtml(draft.train.to)}</div>
+        <div style="font-size:12px; color:var(--text-muted); font-weight:600; margin-top:4px;">${escapeHtml(draft.train.name)} • ${formatDate(draft.date)} • ${draft.count} Seat(s) • ${escapeHtml(draft.class)}</div>
+        ${renderTimingGraphic(draft.timing)}
+      </div>
+      <div class="total">PKR ${draft.total.toLocaleString()}</div>
+    </div>
+    <div class="bank-selector" id="bankSelectorList">
+      ${allowed.map(b => `
+        <div class="bank-option" onclick="selectPaymentBank('${b.id}')" id="bo-${b.id}">
+          <div class="icon">${b.emoji}</div>
+          <div class="info">
+            <div class="n">${escapeHtml(b.name)}</div>
+            <div class="t">${escapeHtml(b.type)}</div>
+          </div>
+          <div class="check"></div>
+        </div>`).join('')}
+    </div>
+    <div id="bankAccountBox"></div>
+  `;
+}
+
+function selectPaymentBank(bankId) {
+  document.querySelectorAll('.bank-option').forEach(el => el.classList.remove('selected'));
+  document.getElementById(`bo-${bankId}`).classList.add('selected');
+  const bank = getBanks().find(b => b.id === bankId);
+  const box = document.getElementById('bankAccountBox');
+  box.innerHTML = `
+    <div class="account-display">
+      <div class="row">
+        <div>
+          <div class="lbl">${escapeHtml(bank.name)} Account Number</div>
+          <div class="val" id="acctNum">${escapeHtml(bank.accountNumber)}</div>
+          ${bank.accountTitle ? `<div class="title-val">Title: ${escapeHtml(bank.accountTitle)}</div>` : ''}
+        </div>
+        <button class="copy-btn" id="copyBtn" onclick="copyAccountNumber('${escapeHtml(bank.accountNumber)}')">📋 Copy</button>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="sendPayment('${bank.id}')">🚀 Send Payment via ${escapeHtml(bank.name)}</button>
+      </div>
+      <p style="margin-top:12px; font-size:12px; color:var(--text-muted); font-weight:600;">
+        ℹ️ Clicking "Send Payment" will launch the ${escapeHtml(bank.name)} app/site on your device. Transfer <b style="color:var(--primary);">PKR ${state.paymentDraft.total.toLocaleString()}</b> to the account above, then return here for confirmation.
+      </p>
+    </div>
+  `;
+}
+
+function copyAccountNumber(num) {
+  navigator.clipboard.writeText(num).then(() => {
+    const btn = document.getElementById('copyBtn');
+    if (btn) { btn.textContent = '✓ Copied!'; btn.classList.add('copied'); setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 1800); }
+    toast('Account number copied to clipboard', 'success');
+  }).catch(() => toast('Copy failed - please select and copy manually', 'error'));
+}
+
+function sendPayment(bankId) {
+  const bank = getBanks().find(b => b.id === bankId);
+  state.paymentDraft.bank = bank;
+  try { window.open(bank.scheme, '_blank', 'noopener'); } catch(e) {}
+  toast(`Opening ${bank.name}...`, 'info');
+  setTimeout(() => { renderPaymentStep2(); }, 600);
+}
+
+function renderPaymentStep2() {
+  state.uploadedScreenshot = null;
+  const draft = state.paymentDraft;
+  const content = document.getElementById('paymentContent');
+  content.innerHTML = `
+    <h2>✅ Did You Send Your Payment?</h2>
+    <p class="sub">Confirm your transaction to ${escapeHtml(draft.bank.name)} of <b style="color:var(--primary);">PKR ${draft.total.toLocaleString()}</b> for a ${escapeHtml(draft.routeDuration)} journey</p>
+
+    <div class="pay-summary">
+      <div>
+        <div style="font-size:12px; color:var(--text-muted); font-weight:700;">Sent To</div>
+        <div class="route">${escapeHtml(draft.bank.name)}</div>
+        <div style="font-size:12px; color:var(--text-muted); font-weight:600; font-family:monospace; margin-top:4px;">${escapeHtml(draft.bank.accountNumber)}</div>
+      </div>
+      <div class="total">PKR ${draft.total.toLocaleString()}</div>
+    </div>
+
+    <div style="font-weight:800; font-size:14px; margin-bottom:8px;">📷 Upload Transaction Screenshot (Required)</div>
+    <label class="upload-area" id="uploadArea" for="screenshotInput">
+      <div class="icon">📤</div>
+      <div class="text">Click to upload screenshot</div>
+      <div class="sub">JPG, PNG up to 5MB</div>
+      <input type="file" id="screenshotInput" accept="image/*" onchange="handleScreenshotUpload(event)" />
+    </label>
+    <img id="screenshotPreview" class="upload-preview hidden" />
+
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="renderPaymentStep1()">← Back</button>
+      <button class="btn btn-primary" style="flex:2;" id="btnConfirmPayment" onclick="confirmPaymentWithLoader()">
+        <span class="btn-loader"></span><span class="btn-text">✅ I Have Sent the Payment</span>
+      </button>
+    </div>
+  `;
+}
+
+function handleScreenshotUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { toast('File too large (max 5MB)', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    state.uploadedScreenshot = ev.target.result;
+    const preview = document.getElementById('screenshotPreview');
+    preview.src = ev.target.result; preview.classList.remove('hidden');
+    document.getElementById('uploadArea').classList.add('has-file');
+    toast('Screenshot uploaded successfully', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+function confirmPaymentWithLoader() {
+  if (!state.uploadedScreenshot) { toast('Please upload your payment screenshot first', 'error'); return; }
+  runWithLoader(document.getElementById('btnConfirmPayment'), finalizeOrder);
+}
+
+function finalizeOrder() {
+  const draft = state.paymentDraft;
+  const voucher = generateUniqueVoucher(); // 6-digit alphanumeric, globally unique
+
+  // Mark seats as booked in cache
+  const seats = getSeatMap(draft.train.id, draft.date);
+  const seatNumbers = [];
+  draft.seats.forEach(i => { seats[i] = 'booked'; seatNumbers.push(String(i+1).padStart(2,'0')); });
+
+  const order = {
+    voucher,
+    user: { ...state.currentUser },
+    train: draft.train.name, trainId: draft.train.id,
+    from: draft.train.from, to: draft.train.to,
+    date: draft.date, dep: draft.timing.fromDisplay, arr: draft.timing.toDisplay, duration: draft.routeDuration || getRouteDuration(draft.train.from, draft.train.to, draft.train.duration),
+    class: draft.class, seats: seatNumbers,
+    fare: draft.fare, total: draft.total,
+    bank: { id: draft.bank.id, name: draft.bank.name, accountNumber: draft.bank.accountNumber },
+    screenshot: state.uploadedScreenshot,
+    status: 'Received',
+    createdAt: new Date().toISOString()
+  };
+
+  const orders = getOrders(); orders.push(order); setOrders(orders);
+
+  // Keep a voucher index inside the registered user's database record as well.
+  const users = LS.get('rs_users', {});
+  if (users[state.currentUser.email]) {
+    users[state.currentUser.email].orders = users[state.currentUser.email].orders || [];
+    users[state.currentUser.email].orders.push(voucher);
+    LS.set('rs_users', users);
+    state.currentUser = users[state.currentUser.email];
+  }
+
+  state.currentTicket = order;
+  state.selectedSeats.clear(); state.paymentDraft = null; state.uploadedScreenshot = null;
+  renderSeats(); updateFare(); renderMyOrders();
+
+  renderVoucherReveal(order);
+}
+
+function renderVoucherReveal(order) {
+  const content = document.getElementById('paymentContent');
+  content.innerHTML = `
+    <h2 style="text-align:center;">🎉 Payment Submitted!</h2>
+    <p class="sub" style="text-align:center;">Your order has been received and is now under review</p>
+
+    <div class="voucher-reveal">
+      <div class="label">Your Unique Voucher Code</div>
+      <div class="code">${order.voucher}</div>
+      <div class="hint">Save this 6-digit voucher to track your order status anytime in <b>My Orders</b>. It is permanent and unique to you.</div>
+    </div>
+
+    <div style="margin-top: 18px; padding: 14px; background: var(--surface-2); border-radius: 12px; font-size:13px; font-weight:600; color: var(--text-muted);">
+      <b style="color:var(--text);">Next Steps:</b><br>
+      ✓ Admin will review your transaction screenshot<br>
+      ✓ Status updates appear live in your "My Orders" tab<br>
+      ✓ Once <b style="color:var(--primary);">Completed</b>, your ticket is fully validated
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="showTicket(state.currentTicket); closeModal('paymentModal');">🎫 View My Ticket</button>
+      <button class="btn btn-ghost" onclick="closeModal('paymentModal'); goToOrders();">📦 Go to My Orders</button>
+    </div>
+  `;
+  setTimeout(() => {
+    document.getElementById('seatSection').classList.add('hidden');
+  }, 800);
+}
+
+/* ---------- TICKET DISPLAY ---------- */
+function showTicket(t){
+  state.currentTicket = t;
+  const body = document.getElementById('ticketBody');
+  body.innerHTML = `
+    <div class="ticket">
+      <div class="ticket-header"><h3>🚆 PAK RAILWAYS</h3><div class="ref">VOUCHER: ${t.voucher || t.id || ''}</div></div>
+      <div style="text-align:center; margin: 8px 0 16px;">
+        <div style="font-size: 21px; font-weight: 900; color: var(--primary);">${escapeHtml(t.train)}</div>
+        <div style="font-size: 11px; font-weight: 700; color: #525b6e;">Express #${t.trainId} • S Group of Companies</div>
+      </div>
+      <div class="ticket-row"><div class="ticket-field"><div class="lbl">Passenger</div><div class="val">${escapeHtml(t.user?.name || t.passenger || '—')}</div></div><div class="ticket-field"><div class="lbl">Phone</div><div class="val">${escapeHtml(t.user?.phone || t.phone || '—')}</div></div></div>
+      <div class="ticket-row"><div class="ticket-field"><div class="lbl">Departure</div><div class="val">${escapeHtml(t.from)} • ${t.dep}</div></div><div class="ticket-field"><div class="lbl">Destination</div><div class="val">${escapeHtml(t.to)} • ${t.arr}</div></div></div>
+      <div class="ticket-row"><div class="ticket-field"><div class="lbl">Travel Date</div><div class="val">${formatDate(t.date)}</div></div><div class="ticket-field"><div class="lbl">Travel Duration</div><div class="val">${escapeHtml(t.duration || getRouteDuration(t.from, t.to, '—'))}</div></div></div>
+      <div class="ticket-row"><div class="ticket-field"><div class="lbl">Coach Class</div><div class="val">${escapeHtml(t.class)}</div></div><div class="ticket-field"><div class="lbl">Route Fare</div><div class="val" style="color: var(--primary);">PKR ${Number(t.fare || 0).toLocaleString()}</div></div></div>
+      <div class="ticket-row"><div class="ticket-field"><div class="lbl">Allocated Seat(s)</div><div class="val">${(t.seats||[]).join(', ')}</div></div><div class="ticket-field"><div class="lbl">Total Fare</div><div class="val" style="color: var(--primary);">PKR ${t.total.toLocaleString()}</div></div></div>
+      <div class="ticket-row"><div class="ticket-field"><div class="lbl">Paid Via</div><div class="val">${escapeHtml(t.bank?.name || '—')}</div></div><div class="ticket-field"><div class="lbl">Status</div><div class="val"><span class="status-badge status-${(t.status || 'Received').replace(/ /g,'')}">${escapeHtml(t.status || 'Received')}</span></div></div></div>
+      <div class="ticket-barcode"></div>
+      <div class="ticket-note">⚠️ Show this ticket + voucher at boarding gate. Carry original CNIC.</div>
+    </div>
+  `;
+  openModal('ticketModal');
+}
+
+function saveTicket(){
+  const t = state.currentTicket; if (!t) return;
+  const text = `
+PAK RAILWAYS — DIGITAL TICKET
+S Group of Companies
+===================================
+Voucher: ${t.voucher}
+Passenger: ${t.user?.name || ''}
+Phone: ${t.user?.phone || ''}
+Train: ${t.train} (${t.trainId})
+Route: ${t.from} → ${t.to}
+Date: ${formatDate(t.date)}
+Travel Duration: ${t.duration || getRouteDuration(t.from, t.to, 'N/A')}
+Departure: ${t.dep} | Arrival: ${t.arr}
+Class: ${t.class}
+Seats: ${(t.seats||[]).join(', ')}
+Total Fare: PKR ${t.total}
+Paid Via: ${t.bank?.name || ''}
+Status: ${t.status || 'Received'}
+===================================
+  `.trim();
+  const blob = new Blob([text], { type: 'text/plain' }); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `${t.voucher}.txt`; a.click();
+  URL.revokeObjectURL(url); toast('Ticket downloaded', 'success');
+}
+
+/* ---------- MY ORDERS & TRACKING ---------- */
+function goToOrders(){
+  if (!ensureCustomerLogin()) return;
+  renderMyOrders();
+  const s = document.getElementById('ordersSection');
+  s.classList.remove('hidden'); s.scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderMyOrders(){
+  const section = document.getElementById('ordersSection');
+  const grid = document.getElementById('ordersGrid');
+  if (!state.currentUser) { section.classList.add('hidden'); return; }
+  const myOrders = getOrders().filter(o => o.user?.email === state.currentUser.email);
+  if (myOrders.length === 0) {
+    grid.innerHTML = `<div class="empty" style="grid-column: 1/-1;"><div class="icon">📦</div><div>No orders yet. Book a train above to get your first voucher!</div></div>`;
+    return;
+  }
+  grid.innerHTML = myOrders.slice().reverse().map(o => `
+    <div class="mini-ticket" data-voucher="${escapeHtml(o.voucher)}" onclick="openOrderTicket('${escapeHtml(o.voucher)}')">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="status-badge status-${(o.status||'Received').replace(/ /g,'')}">${escapeHtml(o.status||'Received')}</span>
+        <span style="font-size:11px; color:var(--text-muted); font-weight:600;">${formatDate(o.createdAt)}</span>
+      </div>
+      <h4 style="margin-top:8px;">${escapeHtml(o.train)}</h4>
+      <div class="row-mini"><span>${escapeHtml(o.from)} → ${escapeHtml(o.to)}</span><span>${formatDate(o.date)}</span></div>
+      <div class="row-mini"><span>Duration</span><span><b>${escapeHtml(o.duration || getRouteDuration(o.from, o.to, '—'))}</b></span></div>
+      <div class="row-mini"><span>Seat ${(o.seats||[]).join(', ')}</span><span><b>PKR ${o.total.toLocaleString()}</b></span></div>
+      <div class="voucher-code">${escapeHtml(o.voucher)}</div>
+    </div>
+  `).join('');
+}
+
+function openOrderTicket(voucher) {
+  const order = getOrders().find(o => o.voucher === voucher); if (order) showTicket(order);
+}
+
+function trackOrder() {
+  const code = document.getElementById('trackVoucherInput').value.trim().toUpperCase();
+  const resultDiv = document.getElementById('trackResult');
+  if (code.length !== 6) { toast('Enter exactly 6 characters', 'error'); return; }
+  const order = getOrders().find(o => o.voucher === code);
+  if (!order) {
+    resultDiv.classList.add('show');
+    resultDiv.innerHTML = `<div class="empty" style="padding:20px;"><div class="icon">🔍</div><div>No order found for voucher: <b>${escapeHtml(code)}</b></div></div>`;
+    return;
+  }
+  resultDiv.classList.add('show');
+  resultDiv.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="status-badge status-${(order.status||'Received').replace(/ /g,'')}">LIVE STATUS: ${escapeHtml(order.status||'Received')}</span>
+      <span style="font-family:monospace; color:var(--primary); font-weight:900; letter-spacing:2px;">${escapeHtml(order.voucher)}</span>
+    </div>
+    <h4>${escapeHtml(order.train)} • ${escapeHtml(order.from)} → ${escapeHtml(order.to)}</h4>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; font-size:13px;">
+      <div><span class="label">Passenger:</span> <b>${escapeHtml(order.user?.name || '—')}</b></div>
+      <div><span class="label">Travel Date:</span> <b>${formatDate(order.date)}</b></div>
+      <div><span class="label">Duration:</span> <b>${escapeHtml(order.duration || getRouteDuration(order.from, order.to, '—'))}</b></div>
+      <div><span class="label">Seats:</span> <b>${(order.seats||[]).join(', ')}</b></div>
+      <div><span class="label">Total Paid:</span> <b style="color:var(--primary);">PKR ${order.total.toLocaleString()}</b></div>
+      <div><span class="label">Paid Via:</span> <b>${escapeHtml(order.bank?.name || '—')}</b></div>
+      <div><span class="label">Booked:</span> <b>${formatDate(order.createdAt)}</b></div>
+    </div>
+    <button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="openOrderTicket('${escapeHtml(order.voucher)}')">🎫 View Full Ticket</button>
+  `;
+  toast(`Live status: ${order.status}`, 'success');
+}
+
+/* ============================================================
+   ADMIN PANEL
+   ============================================================ */
+function adminLogout(){
+  state.isAdmin = false; LS.del('rs_session_admin');
+  closeModal('adminDashboard'); renderAuthArea();
+  toast('Owner session terminated', 'info');
+}
+
+function openAdminDashboard(){
+  if (!state.isAdmin) { toast('Unauthorized. Root credentials required.', 'error'); return; }
+  populateCityDropdowns(); populateProvinceDropdown();
+  renderAdminCities(); renderAdminProvinces();
+  renderFareMatrix(); renderAdminBanks(); renderAdminOrders(); renderAdminTrains();
+  switchAdminTab('cities'); openModal('adminDashboard');
+}
+
+function switchAdminTab(tab){
+  document.querySelectorAll('#adminTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
+}
+
+/* === ADMIN: CITIES === */
+function renderAdminCities(){
+  const cities = getCities(); document.getElementById('cityCount').textContent = `${cities.length} stations`;
+  document.getElementById('cityList').innerHTML = cities.map((c, i) => `
+    <div class="admin-row">
+      <div class="idx">${i + 1}</div>
+      <div class="name">${escapeHtml(c.name)}</div>
+      <div class="tag">${escapeHtml(c.province)}</div>
+      <button class="btn btn-danger btn-sm" id="delCity-${i}" onclick="removeCityWithLoader(${i})"><span class="btn-loader"></span><span class="btn-text">Remove</span></button>
+    </div>`).join('');
+}
+function addCityWithLoader(e) { e.preventDefault(); runWithLoader(document.getElementById('btnAddCity'), addCity); }
+function addCity(){
+  const nameInput = document.getElementById('newCityName'); const provInput = document.getElementById('newCityProvince');
+  const name = nameInput.value.trim(); const province = provInput.value;
+  if (!name || !province) { toast('Station name and province required', 'error'); return; }
+  const cities = getCities();
+  if (cities.some(c => c.name.toLowerCase() === name.toLowerCase())) { toast('Station already exists', 'error'); return; }
+  cities.push({ name, province }); setCities(cities);
+  nameInput.value = ''; provInput.value = '';
+  renderAdminCities(); populateCityDropdowns(); populateRegCities();
+  toast(`Station added: ${name} (${province})`, 'success');
+}
+function removeCityWithLoader(idx) { runWithLoader(document.getElementById(`delCity-${idx}`), () => removeCity(idx)); }
+function removeCity(idx){
+  const cities = getCities(); const c = cities[idx];
+  if (!confirm(`Remove station "${c.name}"?`)) return;
+  cities.splice(idx, 1); setCities(cities);
+  renderAdminCities(); populateCityDropdowns(); populateRegCities();
+  toast(`Removed: ${c.name}`, 'info');
+}
+
+/* === ADMIN: PROVINCES === */
+function renderAdminProvinces(){
+  const provinces = getProvinces(); const cities = getCities();
+  document.getElementById('provinceCount').textContent = `${provinces.length} provinces`;
+  document.getElementById('provinceList').innerHTML = provinces.map((p, i) => {
+    const count = cities.filter(c => c.province === p).length;
+    return `
+      <div class="admin-row" id="prov-row-${i}">
+        <div class="idx">${i + 1}</div>
+        <div class="name">${escapeHtml(p)}</div>
+        <div class="tag">${count} stations</div>
+        <button class="btn btn-ghost btn-sm" onclick="startEditProvince(${i})">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" id="delProv-${i}" onclick="removeProvinceWithLoader(${i})"><span class="btn-loader"></span><span class="btn-text">Remove</span></button>
+      </div>`;
+  }).join('');
+}
+function startEditProvince(idx){
+  const current = getProvinces()[idx];
+  document.getElementById(`prov-row-${idx}`).innerHTML = `
+    <div class="idx">${idx + 1}</div>
+    <input type="text" id="prov-edit-${idx}" value="${escapeHtml(current)}" />
+    <button class="btn btn-primary btn-sm" id="saveProv-${idx}" onclick="saveEditProvinceWithLoader(${idx})"><span class="btn-loader"></span><span class="btn-text">Save</span></button>
+    <button class="btn btn-ghost btn-sm" onclick="renderAdminProvinces()">Cancel</button>`;
+  document.getElementById(`prov-edit-${idx}`).focus();
+}
+function saveEditProvinceWithLoader(idx) { runWithLoader(document.getElementById(`saveProv-${idx}`), () => saveEditProvince(idx)); }
+function saveEditProvince(idx){
+  const newName = document.getElementById(`prov-edit-${idx}`).value.trim();
+  if (!newName) { toast('Name cannot be empty', 'error'); return; }
+  const provinces = getProvinces(); const oldName = provinces[idx];
+  if (newName === oldName) { renderAdminProvinces(); return; }
+  const cities = getCities();
+  cities.forEach(c => { if (c.province === oldName) c.province = newName; });
+  setCities(cities);
+  const users = LS.get('rs_users', {});
+  Object.values(users).forEach(u => { if (u.province === oldName) u.province = newName; });
+  LS.set('rs_users', users);
+  provinces[idx] = newName; setProvinces(provinces);
+  renderAdminProvinces(); populateProvinceDropdown(); populateRegCities(); populateCityDropdowns();
+  toast(`Province renamed`, 'success');
+}
+function removeProvinceWithLoader(idx) { runWithLoader(document.getElementById(`delProv-${idx}`), () => removeProvince(idx)); }
+function removeProvince(idx){
+  const provinces = getProvinces(); const name = provinces[idx];
+  const cities = getCities(); const affected = cities.filter(c => c.province === name).length;
+  if (!confirm(`Remove province "${name}"?\nThis will also delete ${affected} stations.`)) return;
+  setCities(cities.filter(c => c.province !== name));
+  provinces.splice(idx, 1); setProvinces(provinces);
+  renderAdminProvinces(); renderAdminCities(); populateCityDropdowns(); populateProvinceDropdown();
+  toast(`Removed: ${name} (cascaded ${affected} stations)`, 'info');
+}
+function addProvinceWithLoader(e) { e.preventDefault(); runWithLoader(document.getElementById('btnAddProv'), addProvince); }
+function addProvince(){
+  const input = document.getElementById('newProvinceName'); const name = input.value.trim(); if (!name) return;
+  const provinces = getProvinces();
+  if (provinces.some(p => p.toLowerCase() === name.toLowerCase())) { toast('Already exists', 'error'); return; }
+  provinces.push(name); setProvinces(provinces); input.value = '';
+  renderAdminProvinces(); populateProvinceDropdown(); populateCityDropdowns();
+  toast(`Added: ${name}`, 'success');
+}
+
+/* === ADMIN: FARE MATRIX === */
+/* Auto-generates all city pairs between two selected provinces (both directions, no self-loops). */
+function renderFareMatrix(){
+  const fromProv = document.getElementById('fareFromProv').value;
+  const toProv = document.getElementById('fareToProv').value;
+  if (!fromProv || !toProv) return;
+
+  const cities = getCities();
+  const fromCities = cities.filter(c => c.province === fromProv);
+  const toCities = cities.filter(c => c.province === toProv);
+
+  // Generate all combinations both directions, deduplicated
+  const pairs = [];
+  const seen = new Set();
+  fromCities.forEach(fc => {
+    toCities.forEach(tc => {
+      if (fc.name === tc.name) return; // skip self
+      const fwdKey = `${fc.name}::${tc.name}`;
+      const revKey = `${tc.name}::${fc.name}`;
+      if (!seen.has(fwdKey)) { pairs.push([fc.name, tc.name]); seen.add(fwdKey); }
+      if (!seen.has(revKey)) { pairs.push([tc.name, fc.name]); seen.add(revKey); }
+    });
+  });
+
+  const list = document.getElementById('fareList');
+  if (pairs.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="icon">📍</div><div>No city combinations available. Add cities to these provinces first.</div></div>`;
+    return;
+  }
+
+  const fares = getFares();
+  list.innerHTML = `
+    <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:8px; padding: 0 8px;">${pairs.length} route(s) generated</div>
+    ${pairs.map(([from, to]) => {
+      const key = `${from}::${to}`; const data = fares[key] || {};
+      return `
+        <div class="fare-row" data-key="${escapeHtml(key)}">
+          <div class="route-text">🚆 ${escapeHtml(from)} → ${escapeHtml(to)}</div>
+          <div class="equal-sign">=</div>
+          <input type="number" min="0" step="10" placeholder="Fare PKR" value="${data.fare || ''}" data-field="fare" />
+          <input type="time" title="From Time" value="${escapeHtml(data.fromTime || '')}" data-field="fromTime" onchange="previewRowDuration(this.closest('.fare-row'))" />
+          <input type="time" title="To Time" value="${escapeHtml(data.toTime || '')}" data-field="toTime" onchange="previewRowDuration(this.closest('.fare-row'))" />
+          <input type="date" value="${data.date || ''}" data-field="date" />
+          <select data-field="validity">
+            <option value="Daily" ${data.validity === 'Daily' ? 'selected' : ''}>Daily</option>
+            <option value="Weekly" ${data.validity === 'Weekly' ? 'selected' : ''}>Weekly</option>
+            <option value="Monthly" ${!data.validity || data.validity === 'Monthly' ? 'selected' : ''}>Monthly</option>
+            <option value="6 Months" ${data.validity === '6 Months' ? 'selected' : ''}>6 Months</option>
+            <option value="Yearly" ${data.validity === 'Yearly' ? 'selected' : ''}>Yearly</option>
+          </select>
+          <div class="tag" data-field="durationPreview" style="grid-column:1/-1; justify-self:end;">Total: ${escapeHtml(data.fromTime && data.toTime ? calculateTravelDuration(data.fromTime, data.toTime) : (data.duration || 'Set times to calculate'))}</div>
+        </div>`;
+    }).join('')}
+    <div style="display:flex; gap:10px; margin-top:14px; justify-content:flex-end;">
+      <button class="btn btn-primary btn-sm" id="btnSaveAllFares" onclick="saveAllFaresWithLoader()">
+        <span class="btn-loader"></span><span class="btn-text">💾 Save All Fares</span>
+      </button>
+    </div>`;
+}
+
+function toggleBulkBox(){
+  const box = document.getElementById('fareBulkBox');
+  const checked = document.getElementById('bulkApplyCheck').checked;
+  box.classList.toggle('active', checked);
+}
+
+function applyBulkFareWithLoader() {
+  runWithLoader(document.getElementById('btnApplyBulk'), applyBulkFare);
+}
+
+function applyBulkFare() {
+  const date = document.getElementById('bulkDate').value;
+  const validity = document.getElementById('bulkValidity').value;
+  if (!date) { toast('Please pick a master date first', 'error'); return; }
+  document.querySelectorAll('.fare-row').forEach(row => {
+    const dateInput = row.querySelector('[data-field="date"]');
+    const valSelect = row.querySelector('[data-field="validity"]');
+    if (dateInput) dateInput.value = date;
+    if (valSelect) valSelect.value = validity;
+  });
+  toast(`Applied date & validity to all rows. Click "Save All Fares" to persist.`, 'success');
+}
+
+function previewRowDuration(row) {
+  if (!row) return;
+  const fromTime = row.querySelector('[data-field="fromTime"]')?.value;
+  const toTime = row.querySelector('[data-field="toTime"]')?.value;
+  const preview = row.querySelector('[data-field="durationPreview"]');
+  if (preview) {
+    preview.textContent = fromTime && toTime ? `Total: ${calculateTravelDuration(fromTime, toTime)}` : 'Set both times to calculate';
+  }
+}
+
+function saveAllFaresWithLoader() {
+  runWithLoader(document.getElementById('btnSaveAllFares'), saveAllFares);
+}
+
+function saveAllFares() {
+  const fares = getFares();
+  let savedCount = 0;
+  let missingTimeCount = 0;
+  document.querySelectorAll('.fare-row').forEach(row => {
+    const key = row.dataset.key;
+    const fareVal = parseInt(row.querySelector('[data-field="fare"]').value, 10);
+    const fromTimeVal = row.querySelector('[data-field="fromTime"]').value;
+    const toTimeVal = row.querySelector('[data-field="toTime"]').value;
+    const dateVal = row.querySelector('[data-field="date"]').value;
+    const validityVal = row.querySelector('[data-field="validity"]').value;
+    if (fareVal && fareVal > 0) {
+      if (!fromTimeVal || !toTimeVal) { missingTimeCount++; return; }
+      fares[key] = { fare: fareVal, fromTime: fromTimeVal, toTime: toTimeVal, duration: calculateTravelDuration(fromTimeVal, toTimeVal), date: dateVal, validity: validityVal };
+      savedCount++;
+    } else {
+      delete fares[key];
+    }
+  });
+  setFares(fares);
+  toast(`Saved ${savedCount} route fares successfully${missingTimeCount ? ` (${missingTimeCount} skipped: missing times)` : ''}`, missingTimeCount ? 'info' : 'success');
+}
+
+/* === ADMIN: BANKS (toggle + account number) === */
+function renderAdminBanks(){
+  const banks = getBanks();
+  document.getElementById('bankCount').textContent = `${banks.length} banks`;
+  document.getElementById('bankList').innerHTML = banks.map((b, i) => `
+    <div class="bank-admin-row">
+      <div class="bank-icon">${b.emoji}</div>
+      <div class="bank-info">
+        <div class="bn">${escapeHtml(b.name)}</div>
+        <div class="bs">${escapeHtml(b.type)}</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <input type="text" id="acc-${b.id}" placeholder="Account Number" value="${escapeHtml(b.accountNumber)}" onchange="updateBankFieldWithLoader('${b.id}', 'accountNumber', this.value)" />
+        <input type="text" id="title-${b.id}" placeholder="Account Title (optional)" value="${escapeHtml(b.accountTitle)}" onchange="updateBankFieldWithLoader('${b.id}', 'accountTitle', this.value)" style="font-family:inherit; font-weight:600;" />
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px; align-items:center;">
+        <label class="toggle-switch">
+          <input type="checkbox" ${b.enabled ? 'checked' : ''} onchange="toggleBank('${b.id}', this.checked)" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+        <span class="status-text ${b.enabled ? 'on' : 'off'}">${b.enabled ? 'Allowed' : 'Disallowed'}</span>
+      </div>
+    </div>`).join('');
+}
+
+function toggleBank(id, enabled) {
+  const banks = getBanks(); const bank = banks.find(b => b.id === id); if (!bank) return;
+  if (enabled && !bank.accountNumber.trim()) {
+    toast(`Please enter ${bank.name} account number first`, 'error');
+    renderAdminBanks(); return;
+  }
+  bank.enabled = enabled;
+  setBanks(banks); renderAdminBanks();
+  toast(`${bank.name} is now ${enabled ? 'Allowed' : 'Disallowed'}`, enabled ? 'success' : 'info');
+}
+
+function updateBankFieldWithLoader(id, field, value) {
+  // No button context — just save quietly
+  const banks = getBanks(); const bank = banks.find(b => b.id === id); if (!bank) return;
+  bank[field] = value.trim();
+  // If account number cleared and was enabled, auto-disable
+  if (field === 'accountNumber' && !bank.accountNumber && bank.enabled) {
+    bank.enabled = false;
+  }
+  setBanks(banks);
+  if (field === 'accountNumber') renderAdminBanks();
+}
+
+/* === ADMIN: ORDERS === */
+function renderAdminOrders() {
+  const orders = getOrders();
+  document.getElementById('orderCount').textContent = `${orders.length} orders`;
+  const list = document.getElementById('adminOrderList');
+  if (orders.length === 0) {
+    list.innerHTML = `<div class="empty"><div class="icon">📦</div><div>No customer orders yet</div></div>`;
+    return;
+  }
+  list.innerHTML = orders.slice().reverse().map(o => `
+    <div class="order-row">
+      <div class="order-header">
+        <div class="order-voucher">🎫 ${escapeHtml(o.voucher)}</div>
+        <div class="order-passenger">${escapeHtml(o.user?.name || '—')}</div>
+        <div class="order-meta">@${escapeHtml(o.user?.username || '')} • ${escapeHtml(o.user?.email || '')} • ${escapeHtml(o.user?.phone || '')}</div>
+        <div class="order-meta">📍 ${escapeHtml(o.user?.city || '')}, ${escapeHtml(o.user?.province || '')}</div>
+      </div>
+      <div class="order-info">
+        <div><b>${escapeHtml(o.train)}</b> #${escapeHtml(o.trainId)}</div>
+        <div>${escapeHtml(o.from)} → ${escapeHtml(o.to)} • ${formatDate(o.date)}</div>
+        <div>Duration: <b>${escapeHtml(o.duration || getRouteDuration(o.from, o.to, '—'))}</b></div>
+        <div>Seats: <b>${(o.seats||[]).join(', ')}</b> • Class: ${escapeHtml(o.class)}</div>
+        <div style="color:var(--primary); font-weight:800;">PKR ${o.total.toLocaleString()} via ${escapeHtml(o.bank?.name || '')}</div>
+        ${o.screenshot ? `<a onclick="viewScreenshot('${escapeHtml(o.voucher)}')" style="color:var(--accent); cursor:pointer; font-weight:700; font-size:12px;">📷 View Screenshot</a>` : ''}
+      </div>
+      <select onchange="updateOrderStatusWithLoader('${escapeHtml(o.voucher)}', this.value)">
+        <option value="Received" ${o.status === 'Received' ? 'selected' : ''}>Received</option>
+        <option value="Under Review" ${o.status === 'Under Review' ? 'selected' : ''}>Under Review</option>
+        <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Completed</option>
+      </select>
+      <div class="actions">
+        <span class="status-badge status-${(o.status||'Received').replace(/ /g,'')}">${escapeHtml(o.status||'Received')}</span>
+        <button class="btn btn-danger btn-sm" ${o.status !== 'Completed' ? 'disabled title="Mark order as Completed first"' : ''} onclick="deleteOrderWithLoader('${escapeHtml(o.voucher)}')" id="del-${o.voucher}">
+          <span class="btn-loader"></span><span class="btn-text">🗑️ Delete</span>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function viewScreenshot(voucher) {
+  const order = getOrders().find(o => o.voucher === voucher); if (!order?.screenshot) return;
+  const win = window.open('', '_blank');
+  if (win) {
+    win.document.write(`<html><head><title>Payment Screenshot — ${voucher}</title></head><body style="margin:0; background:#000; display:grid; place-items:center; min-height:100vh;"><img src="${order.screenshot}" style="max-width:100%; max-height:100vh;" /></body></html>`);
+    win.document.close();
+  }
+}
+
+function updateOrderStatusWithLoader(voucher, newStatus) {
+  const orders = getOrders(); const order = orders.find(o => o.voucher === voucher); if (!order) return;
+  order.status = newStatus; setOrders(orders);
+  renderAdminOrders(); renderMyOrders();
+  toast(`Order ${voucher} status: ${newStatus}`, 'success');
+}
+
+function deleteOrderWithLoader(voucher) {
+  runWithLoader(document.getElementById(`del-${voucher}`), () => deleteOrder(voucher));
+}
+
+function deleteOrder(voucher) {
+  if (!confirm(`Permanently delete order ${voucher}?`)) return;
+  const orders = getOrders().filter(o => o.voucher !== voucher);
+  setOrders(orders); renderAdminOrders(); renderMyOrders();
+  toast(`Order ${voucher} deleted`, 'info');
+}
+
+/* === ADMIN: TRAINS === */
+function renderAdminTrains(){
+  const trains = getTrains(); document.getElementById('trainCount').textContent = `${trains.length} routes`;
+  const list = document.getElementById('adminTrainList');
+  if (trains.length === 0) { list.innerHTML = `<div class="empty"><div class="icon">🚆</div><div>No trains scheduled</div></div>`; return; }
+  list.innerHTML = trains.map((t, idx) => `
+    <div class="admin-row">
+      <div class="idx">${idx+1}</div>
+      <div style="flex:1;">
+        <div class="name">${escapeHtml(t.name)} <span style="font-size:11px; font-weight:800; color:var(--primary);">(${t.id})</span></div>
+        <div class="tag" style="margin-top:2px;">${escapeHtml(t.from)} → ${escapeHtml(t.to)} • ${t.dep} to ${t.arr} (${t.duration})</div>
+      </div>
+      <button class="btn btn-danger btn-sm" id="delTrain-${idx}" onclick="removeTrainWithLoader(${idx})"><span class="btn-loader"></span><span class="btn-text">Remove</span></button>
+    </div>`).join('');
+}
+function addTrainWithLoader(e) { e.preventDefault(); runWithLoader(document.getElementById('btnAddTrain'), addTrain); }
+function addTrain(){
+  const id = document.getElementById('ntId').value.trim().toUpperCase();
+  const name = document.getElementById('ntName').value.trim();
+  const from = document.getElementById('ntFrom').value; const to = document.getElementById('ntTo').value;
+  const dep = document.getElementById('ntDep').value.trim(); const arr = document.getElementById('ntArr').value.trim();
+  const duration = document.getElementById('ntDur').value.trim();
+  if (!id || !name || !from || !to || !dep || !arr || !duration) { toast('All fields required', 'error'); return; }
+  if (from === to) { toast('Origin and destination cannot match', 'error'); return; }
+  const trains = getTrains(); if (trains.some(t => t.id === id)) { toast('Train ID already exists', 'error'); return; }
+  trains.push({ id, name, from, to, dep, arr, duration, classes: ["Economy", "AC Standard", "AC Business", "AC Sleeper"] });
+  setTrains(trains); renderAdminTrains();
+  ['ntId','ntName','ntDep','ntArr','ntDur'].forEach(x => document.getElementById(x).value = '');
+  toast(`Route added: ${name}`, 'success');
+}
+function removeTrainWithLoader(idx) { runWithLoader(document.getElementById(`delTrain-${idx}`), () => removeTrain(idx)); }
+function removeTrain(idx){
+  const trains = getTrains(); const t = trains[idx];
+  if (!confirm(`Cancel route "${t.name}" (${t.id})?`)) return;
+  trains.splice(idx, 1); setTrains(trains); renderAdminTrains();
+  toast(`Cancelled: ${t.name}`, 'info');
+}
+
+/* ---------- MODAL UTILS ---------- */
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+/* ---------- PARTICLES ---------- */
+function initParticles(){
+  const canvas = document.getElementById('particles'); const ctx = canvas.getContext('2d'); let w, h, particles;
+  function resize(){ w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  particles = Array.from({ length: 45 }, () => ({
+    x: Math.random() * w, y: Math.random() * h, vx: (Math.random()-0.5)*0.35, vy: (Math.random()-0.5)*0.35, r: Math.random()*2.2+0.5
+  }));
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+    const theme = document.documentElement.getAttribute('data-theme') || 'light';
+    const color = theme === 'light' ? 'rgba(11,122,59,0.35)' : 'rgba(255,255,255,0.25)';
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fillStyle = color; ctx.fill();
+    });
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x; const dy = particles[i].y - particles[j].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 125) {
+          ctx.beginPath();
+          ctx.strokeStyle = color.replace(/[\d.]+\)$/, (0.16*(1-d/125)).toFixed(2)+')');
+          ctx.lineWidth = 0.65;
+          ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+/* ---------- DEMO USER ---------- */
+function seedDemoUser(){
+  const users = LS.get('rs_users', {});
+  if (!users['ahmed@pakrail.com']) {
+    users['ahmed@pakrail.com'] = {
+      id: 'USR-DEMO-001', name: 'Ahmed Khan', username: 'pak123', email: 'ahmed@pakrail.com', password: 'pak123',
+      phone: '0300-1234567', province: 'Punjab', city: 'Lahore', createdAt: new Date().toISOString(), orders: []
+    };
+    LS.set('rs_users', users);
+  }
+}
+
+function migrateUsersIfNeeded() {
+  const users = LS.get('rs_users', {});
+  let changed = false;
+  Object.entries(users).forEach(([email, u]) => {
+    if (!u.id) { u.id = `USR-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`; changed = true; }
+    if (!u.orders) { u.orders = []; changed = true; }
+    if (!u.createdAt) { u.createdAt = new Date().toISOString(); changed = true; }
+    if (!u.email) { u.email = email; changed = true; }
+  });
+  if (changed) LS.set('rs_users', users);
+}
+
+function mergeDefaultProvincesAndCities() {
+  const provinces = LS.get('rs_provinces', []) || [];
+  const rawCities = LS.get('rs_cities', []) || [];
+  const cities = rawCities.map(c => {
+    if (typeof c === 'string') {
+      const match = DEFAULT_CITIES.find(dc => dc.name.toLowerCase() === c.toLowerCase());
+      return match || { name: c, province: 'Punjab' };
+    }
+    return c;
+  });
+  let changedProv = false;
+  let changedCities = rawCities.some(c => typeof c === 'string');
+
+  DEFAULT_PROVINCES.forEach(p => {
+    if (!provinces.includes(p)) { provinces.push(p); changedProv = true; }
+  });
+  DEFAULT_CITIES.forEach(dc => {
+    const exists = cities.some(c => (c.name || '').toLowerCase() === dc.name.toLowerCase());
+    if (!exists) { cities.push(dc); changedCities = true; }
+  });
+
+  if (changedProv || !LS.get('rs_provinces')) setProvinces(provinces.length ? provinces : DEFAULT_PROVINCES);
+  if (changedCities || !LS.get('rs_cities')) setCities(cities.length ? cities : DEFAULT_CITIES);
+}
+
+/* ---------- 3-SECOND SPLASH ---------- */
+function initSplashScreen(){
+  const splash = document.getElementById('splashScreen');
+  if (sessionStorage.getItem('rs_splash_seen')) { splash.classList.add('hide'); return; }
+  sessionStorage.setItem('rs_splash_seen', 'true');
+
+  const canvas = document.getElementById('splashCanvas'); const ctx = canvas.getContext('2d');
+  let w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
+  window.addEventListener('resize', () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
+
+  const lines = Array.from({ length: 90 }, () => ({
+    x: Math.random()*w, y: Math.random()*h, length: Math.random()*90+30, speed: Math.random()*20+14
+  }));
+  const steam = Array.from({ length: 35 }, () => ({
+    x: w/2-45+Math.random()*90, y: h/2+25, vx: (Math.random()-0.5)*3.2, vy: -Math.random()*4.5-2,
+    r: Math.random()*28+12, alpha: Math.random()*0.5+0.25
+  }));
+
+  let isAnimating = true;
+  function drawSplash(){
+    if (!isAnimating) return;
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2.5;
+    lines.forEach(l => {
+      ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.x - l.length, l.y + l.length/2); ctx.stroke();
+      l.x -= l.speed; l.y += l.speed/2;
+      if (l.x < -120 || l.y > h + 120) { l.x = w + 120; l.y = Math.random()*h - 220; }
+    });
+    steam.forEach(s => {
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(226,232,240,${s.alpha.toFixed(2)})`; ctx.fill();
+      s.x += s.vx; s.y += s.vy; s.r += 0.45; s.alpha -= 0.009;
+      if (s.alpha <= 0) { s.x = w/2-35+Math.random()*70; s.y = h/2+45; s.r = Math.random()*22+12; s.alpha = Math.random()*0.5+0.25; }
+    });
+    requestAnimationFrame(drawSplash);
+  }
+  drawSplash();
+  setTimeout(() => { isAnimating = false; splash.classList.add('hide'); }, 3000);
+}
+
+/* ---------- MIGRATION: Update legacy bank structure ---------- */
+function migrateBanksIfNeeded() {
+  const existing = LS.get('rs_banks', null);
+  // If old format (has url field instead of scheme/enabled), reset to new defaults
+  if (existing && existing.length > 0 && existing[0].url !== undefined) {
+    setBanks(DEFAULT_BANKS);
+    toast('Bank system upgraded — please re-configure account numbers', 'info');
+    return;
+  }
+  // Merge new default banks if any are missing
+  if (existing) {
+    const ids = existing.map(b => b.id);
+    let added = false;
+    DEFAULT_BANKS.forEach(db => { if (!ids.includes(db.id)) { existing.push(db); added = true; } });
+    if (added) setBanks(existing);
+  }
+}
+
+/* ---------- INIT ---------- */
+function init(){
+  initSplashScreen();
+
+  mergeDefaultProvincesAndCities();
+  if (LS.get('rs_price') === null) setBasePrice(DEFAULT_BASE_PRICE);
+  if (!LS.get('rs_banks'))     setBanks(DEFAULT_BANKS);
+  else migrateBanksIfNeeded();
+  if (!LS.get('rs_trains'))    setTrains(DEFAULT_TRAINS);
+  if (!LS.get('rs_fares'))     setFares({});
+  if (!LS.get('rs_orders'))    setOrders([]);
+  if (!LS.get('rs_vouchers'))  setUsedVouchers([]);
+
+  seedDemoUser();
+  migrateUsersIfNeeded();
+  setTheme(LS.get('rs_theme', 'light'));
+  populateCityDropdowns(); populateProvinceDropdown();
+
+  if (LS.get('rs_session_admin')) state.isAdmin = true;
+  else {
+    const sessionEmail = LS.get('rs_session');
+    if (sessionEmail) {
+      const users = LS.get('rs_users', {});
+      if (users[sessionEmail]) state.currentUser = users[sessionEmail];
+    }
+  }
+
+  renderAuthArea(); renderMyOrders(); initParticles();
+
+  const d = new Date(); d.setDate(d.getDate() + 2);
+  document.getElementById('travelDate').value = d.toISOString().split('T')[0];
+  document.getElementById('travelDate').min = new Date().toISOString().split('T')[0];
+
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+  });
+}
+
+init();
+</script>
+</body>
+</html>
